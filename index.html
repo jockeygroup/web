@@ -63,6 +63,12 @@
   "logo": "https://jockey-group.vercel.app/icon-512.png",
   "image": "https://jockey-group.vercel.app/images/og-image.jpg",
   "slogan": "يونيفورم مكانك عندنا",
+  "founder": {
+    "@type": "Person",
+    "name": "أحمد حنفي",
+    "alternateName": "Ahmed Hanfy",
+    "jobTitle": "المؤسس والمدير التنفيذي"
+  },
   "description": "جوكي جروب لليونيفورم: تصميم وتصنيع وتوريد الزي الموحد للمطاعم والكافيهات، المستشفيات، المصانع، والشركات والفنادق، وتوريدات المناقصات.",
   "address": {
     "@type": "PostalAddress",
@@ -594,6 +600,41 @@
       transition: 0.25s;
     }
     .wa-float:hover { transform: scale(1.06); background: #15803d; }
+
+    /* ===== عن جوكي جروب (قسم مختصر) ===== */
+    .about-section {
+      background: #0A121D;
+      border-top: 1px solid rgba(168, 36, 52, 0.35);
+      padding: clamp(44px, 6vw, 70px) clamp(18px, 5vw, 56px);
+    }
+    .about-grid {
+      max-width: 1020px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center;
+    }
+    @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-copy small { color: var(--burgundy-glow); font-weight: 900; font-size: 0.86rem; letter-spacing: 0.6px; }
+    .about-copy h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 900; margin: 6px 0 12px; line-height: 1.35; }
+    .about-copy p { color: rgba(245, 242, 235, 0.8); font-size: 0.96rem; line-height: 1.85; margin-bottom: 10px; }
+    .about-stat {
+      display: inline-flex; align-items: baseline; gap: 8px; margin-top: 6px;
+      border: 1px solid rgba(201, 53, 71, 0.45); border-radius: 14px; padding: 8px 18px;
+      background: rgba(139, 30, 43, 0.12);
+    }
+    .about-stat strong { font-size: 1.9rem; font-weight: 900; color: #F5DDA9; direction: ltr; }
+    .about-stat span { font-size: 0.9rem; font-weight: 700; color: var(--linen); }
+    .founder-card {
+      display: flex; align-items: center; gap: 16px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(201, 53, 71, 0.32);
+      border-radius: 18px; padding: 16px;
+    }
+    .founder-card img {
+      width: 150px; height: 200px; object-fit: cover; object-position: 50% 0%;
+      border-radius: 14px; border: 2px solid rgba(201, 53, 71, 0.6); flex-shrink: 0; background: #111;
+    }
+    .founder-card h3 { font-size: 1.12rem; font-weight: 900; color: var(--linen); }
+    .founder-card .role { color: var(--burgundy-glow); font-weight: 800; font-size: 0.85rem; margin-top: 2px; }
+    .founder-card p { color: rgba(245, 242, 235, 0.72); font-size: 0.84rem; line-height: 1.6; margin-top: 6px; }
+    @media (max-width: 420px) { .founder-card img { width: 120px; height: 160px; } }
   </style>
 </head>
 <body>
@@ -740,6 +781,27 @@
           <span class="why-num">04</span>
           <h3>التسليم في الموعد</h3>
           <p>التزام تام بجدول التوريد المتفق عليه مع إمكانية إعادة الطلب بنفس المقاسات والخامة لاحقاً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- عن جوكي جروب (مختصر) -->
+  <section class="about-section" id="about">
+    <div class="about-grid">
+      <div class="about-copy">
+        <small>عن جوكي جروب</small>
+        <h2>نصنع هويتك.. ونرسم مظهر فريقك</h2>
+        <p>خلف كل تجربة ناجحة يقدمها فريقك، مظهر موحد يمنحهم الثقة ويعكس هيبة المكان. في جوكي جروب لا ننتج زياً عادياً؛ بل نبتكر هوية متكاملة لفرق العمل في المطاعم والمؤسسات، مدروسة بعناية من نوع النسيج وحتى متانة الغرزة.</p>
+        <p>نجمع بين المظهر العصري الذي يليق بأرقى المطاعم والشركات، وقوة التحمل التي تحتاجها بيئات العمل الحقيقية — ليبقى مظهر فريقك في أفضل صورة، كل يوم وبنفس الجودة.</p>
+        <div class="about-stat"><strong>+20</strong><span>سنة خبرة في صناعة وتوريد الزي الموحد</span></div>
+      </div>
+      <div class="founder-card">
+        <img src="images/founder.jpg" alt="أحمد حنفي - مؤسس جوكي جروب لليونيفورم" loading="lazy" width="378" height="504" />
+        <div>
+          <h3>أحمد حنفي</h3>
+          <div class="role">المؤسس والمدير التنفيذي</div>
+          <p>بخبرة تتجاوز 20 عاماً في تصنيع وتوريد اليونيفورم للمطاعم والمستشفيات والمصانع والشركات.</p>
         </div>
       </div>
     </div>
