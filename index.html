@@ -60,6 +60,10 @@
     "Jockey Group Port Said"
   ],
   "url": "https://jockey-group.vercel.app/",
+  "sameAs": [
+    "https://www.youtube.com/@JOCKEYGROUP_media",
+    "https://www.facebook.com/jockey.group"
+  ],
   "logo": "https://jockey-group.vercel.app/icon-512.png",
   "image": "https://jockey-group.vercel.app/images/og-image.jpg",
   "slogan": "يونيفورم مكانك عندنا",
@@ -716,6 +720,26 @@
       position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%;
       background: rgba(255,255,255,0.1); border: 1.5px solid rgba(201,53,71,0.7); color: #fff; font-size: 1.1rem; font-weight: 900; cursor: pointer;
     }
+
+    .about-side { display: flex; flex-direction: column; gap: 14px; }
+    .brand-video {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; cursor: pointer;
+      border: 1px solid rgba(201,53,71,0.45); box-shadow: 0 16px 36px rgba(0,0,0,0.45); background: #0b1420;
+    }
+    .brand-video img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+    .brand-video:hover img { transform: scale(1.05); }
+    .brand-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(10,18,29,0.8)); }
+    .brand-video .bv-label { position: absolute; z-index: 2; bottom: 10px; right: 14px; color: #F5DDA9; font-weight: 800; font-size: 0.85rem; }
+    .brand-video:hover .play-badge { transform: translate(-50%, -50%) scale(1.1); }
+
+    /* أيقونات السوشيال */
+    .social-row { display: flex; gap: 12px; justify-content: center; margin: 4px 0 14px; }
+    .social-row a {
+      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(201,53,71,0.45); color: var(--linen); transition: 0.2s;
+    }
+    .social-row a:hover { background: var(--burgundy-bright); border-color: var(--burgundy-bright); transform: translateY(-2px); }
+    .social-row svg { width: 19px; height: 19px; fill: currentColor; }
   </style>
 </head>
 <body>
@@ -897,10 +921,16 @@
     <div class="about-grid">
       <div class="about-copy">
         <small>عن جوكي جروب</small>
-        <h2>أكثر من 20 عاماً نلبّس فرق العمل في مصر</h2>
+        <h2>خبرة تتجاوز 20 عاماً في صناعة هوية فرق العمل</h2>
         <p>خلف كل تجربة ناجحة يقدمها فريقك، مظهر موحد يمنحهم الثقة ويعكس هيبة المكان. في جوكي جروب لا ننتج زياً عادياً؛ بل نبتكر هوية متكاملة لفرق العمل في المطاعم والمؤسسات، مدروسة بعناية من نوع النسيج وحتى متانة الغرزة.</p>
         <p>نجمع بين المظهر العصري الذي يليق بأرقى المطاعم والشركات، وقوة التحمل التي تحتاجها بيئات العمل الحقيقية — ليبقى مظهر فريقك في أفضل صورة، كل يوم وبنفس الجودة.</p>
         <div class="about-stat"><strong>+20</strong><span>سنة خبرة في صناعة وتوريد الزي الموحد</span></div>
+      </div>
+      <div class="about-side">
+      <div class="brand-video" id="brandVideo" onclick="openVideo({videoId:'DGzK4j003oQ', title:'برومو جوكي جروب'})" role="button" tabindex="0" aria-label="شغّل فيديو جوكي جروب">
+        <img src="https://i.ytimg.com/vi/DGzK4j003oQ/hqdefault.jpg" alt="فيديو تعريفي عن جوكي جروب لليونيفورم" loading="lazy" />
+        <span class="play-badge" aria-hidden="true"></span>
+        <span class="bv-label">▶ شوف فيديو جوكي جروب</span>
       </div>
       <div class="founder-card">
         <img src="images/founder.jpg" alt="أحمد حنفي - مؤسس جوكي جروب لليونيفورم" loading="lazy" width="378" height="504" />
@@ -909,6 +939,7 @@
           <div class="role">المؤسس والمدير التنفيذي</div>
           <p>بخبرة تتجاوز 20 عاماً في تصنيع وتوريد اليونيفورم للمطاعم والمستشفيات والمصانع والشركات.</p>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -961,6 +992,7 @@
   </section>
 
   <footer>
+    <div class="social-row" id="socialRow"></div>
     <p style="margin-bottom:6px;">جوكي جروب لليونيفورم — Jockey Group Uniform | يونيفورم مكانك عندنا<br>تصميم وتصنيع وتوريد الزي الموحد للمطاعم والمستشفيات والمصانع والشركات، وتوريدات المناقصات للجهات والشركات من بورسعيد لكل محافظات مصر.</p>
     <p>© 2026 <strong>JOCKEY GROUP</strong> — جميع الحقوق محفوظة.</p>
   </footer>
@@ -1039,7 +1071,7 @@
 
     function smartLoadPiece(imgEl) {
       var base = imgEl.getAttribute('data-base');
-      var exts = ['.png', '.jpg', '.jpeg', '.webp'];
+      var exts = ['.webp', '.png', '.jpg', '.jpeg'];
       var idx = 0;
 
       function tryNext() {
@@ -1246,6 +1278,27 @@
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeVideo(); });
 
     fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() {});
+
+    // ===== أيقونات السوشيال: غيّر اللينكات من هنا (اللي فاضي مش بيظهر) =====
+    var SOCIAL_LINKS = {
+      facebook: 'https://www.facebook.com/jockey.group',
+      instagram: '',
+      youtube: 'https://www.youtube.com/@JOCKEYGROUP_media',
+      whatsapp: 'https://wa.me/201276789476'
+    };
+    (function renderSocial() {
+      var icons = {
+        facebook: ['فيسبوك', '<path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z"/>'],
+        instagram: ['إنستجرام', '<path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM21 8.1c-.1-1.5-.4-2.8-1.5-3.9S17.1 2.8 15.6 2.7C14.1 2.6 9.9 2.6 8.4 2.7 6.9 2.8 5.6 3.1 4.5 4.2S3.1 6.6 3 8.1c-.1 1.5-.1 5.7 0 7.2.1 1.5.4 2.8 1.5 3.9s2.4 1.4 3.9 1.5c1.5.1 5.7.1 7.2 0 1.5-.1 2.8-.4 3.9-1.5s1.4-2.4 1.5-3.9c.1-1.5.1-5.7 0-7.2zm-2 9a3 3 0 0 1-1.7 1.7c-1.2.5-4 .4-5.3.4s-4.1.1-5.3-.4A3 3 0 0 1 5 17.1c-.5-1.2-.4-4-.4-5.3s-.1-4.1.4-5.3A3 3 0 0 1 6.7 4.8c1.2-.5 4-.4 5.3-.4s4.1-.1 5.3.4A3 3 0 0 1 19 6.5c.5 1.2.4 4 .4 5.3s.1 4.1-.4 5.3z"/>'],
+        youtube: ['يوتيوب', '<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/>'],
+        whatsapp: ['واتساب', '<path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 5 5.1-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.9a8.1 8.1 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 12 20.1zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/>']
+      };
+      var row = document.getElementById('socialRow');
+      row.innerHTML = Object.keys(icons).filter(function(k) { return SOCIAL_LINKS[k]; }).map(function(k) {
+        return '<a href="' + SOCIAL_LINKS[k] + '" target="_blank" rel="noopener" aria-label="' + icons[k][0] + '" title="' + icons[k][0] + '"><svg viewBox="0 0 24 24">' + icons[k][1] + '</svg></a>';
+      }).join('');
+    })();
+    document.getElementById('brandVideo').addEventListener('keydown', function(e) { if (e.key === 'Enter') this.click(); });
   </script>
 </body>
 </html>
