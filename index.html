@@ -733,6 +733,10 @@
     }
     .shorts-nav.prev { right: -14px; } .shorts-nav.next { left: -14px; }
     @media (max-width: 680px) { .shorts-nav { display: none; } .short-card { width: 42vw; } }
+    .guide-section { display: none; background: var(--navy-deep); border-top: 1px solid rgba(168,36,52,0.28); }
+    .guide-section.ready { display: block; }
+    .guide-section .shorts-row.centered { justify-content: center; }
+    @media (max-width: 680px) { .guide-section .shorts-row.centered { justify-content: flex-start; } }
     .video-lightbox.vertical .vl-frame { width: auto; height: min(86vh, 760px); aspect-ratio: 9 / 16; }
     .video-lightbox {
       position: fixed; inset: 0; z-index: 300; background: rgba(5,10,17,0.92); backdrop-filter: blur(8px);
@@ -845,9 +849,9 @@
       <div class="shorts-block" id="shortsBlock">
         <h3 class="shorts-title">لقطات من مشاريعنا</h3>
         <div class="shorts-wrap">
-          <button class="shorts-nav prev" onclick="scrollShorts(1)" aria-label="السابق">❯</button>
+          <button class="shorts-nav prev" onclick="scrollRow('shortsRow', 1)" aria-label="السابق">❯</button>
           <div class="shorts-row" id="shortsRow"></div>
-          <button class="shorts-nav next" onclick="scrollShorts(-1)" aria-label="التالي">❮</button>
+          <button class="shorts-nav next" onclick="scrollRow('shortsRow', -1)" aria-label="التالي">❮</button>
         </div>
       </div>
     </div>
@@ -880,6 +884,22 @@
           allow="fullscreen"
           loading="lazy">
         </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- دليل اليونيفورم: فيديوهات شرح ودعاية (بتتملي من الأدمن) -->
+  <section class="guide-section" id="guide">
+    <div class="container">
+      <div class="section-head">
+        <small>دليل اليونيفورم</small>
+        <h2>اعرف قبل ما تختار</h2>
+        <p>فيديوهات قصيرة بنشرح فيها الخامات والتفاصيل عشان تختار صح</p>
+      </div>
+      <div class="shorts-wrap">
+        <button class="shorts-nav prev" onclick="scrollRow('guideRow', 1)" aria-label="السابق">❯</button>
+        <div class="shorts-row" id="guideRow"></div>
+        <button class="shorts-nav next" onclick="scrollRow('guideRow', -1)" aria-label="التالي">❮</button>
       </div>
     </div>
   </section>
@@ -1228,10 +1248,16 @@
 
     function renderHome(data) {
       var all = (data && data.projects) || [], stats = (data && data.stats) || [];
-      var projects = all.filter(function(p) { return !p.vertical; });
-      var shorts = all.filter(function(p) { return p.vertical && p.videoId; });
-      if (!all.length && !stats.length) return;
-      renderShorts(shorts);
+      function kindOf(p) { return p.kind || (p.vertical ? 'clip' : 'project'); }
+      var projects = all.filter(function(p) { return kindOf(p) === 'project'; });
+      var shorts = all.filter(function(p) { return kindOf(p) === 'clip' && p.videoId; });
+      var guides = all.filter(function(p) { return kindOf(p) === 'guide' && p.videoId; });
+      if (guides.length) renderShortRow('guideRow', guides, function() {
+        document.getElementById('guide').classList.add('ready');
+        document.getElementById('guideRow').classList.toggle('centered', guides.length <= 5);
+      });
+      if (!projects.length && !shorts.length && !stats.length) return;
+      if (shorts.length) renderShortRow('shortsRow', shorts, function() { document.getElementById('shortsBlock').classList.add('ready'); });
       document.getElementById('statsStrip').innerHTML = stats.map(function(s) {
         return '<div class="stat-box"><strong data-count="' + esc(s.value) + '">' + esc(s.value) + '</strong><span>' + esc(s.label) + '</span></div>';
       }).join('');
@@ -1274,7 +1300,7 @@
         }
       });
       document.getElementById('projects').classList.add('ready');
-      if (all.length) document.getElementById('navProjects').style.display = '';
+      if (projects.length || shorts.length) document.getElementById('navProjects').style.display = '';
       animateCounters();
     }
 
@@ -1302,9 +1328,9 @@
       Array.prototype.forEach.call(els, function(el) { io.observe(el); });
     }
 
-    function renderShorts(list) {
+    function renderShortRow(rowId, list, onReady) {
       if (!list.length) return;
-      var row = document.getElementById('shortsRow');
+      var row = document.getElementById(rowId);
       row.innerHTML = list.map(function(p, i) {
         return '<div class="short-card" data-i="' + i + '">' +
           '<img src="' + esc(p.cover || ('https://i.ytimg.com/vi/' + p.videoId + '/oardefault.jpg')) + '" alt="' + esc(p.title) + '" loading="lazy" referrerpolicy="no-referrer" />' +
@@ -1330,15 +1356,15 @@
           });
         }
       });
-      document.getElementById('shortsBlock').classList.add('ready');
+      if (onReady) onReady();
       function toggleNav() {
         var show = row.scrollWidth > row.clientWidth + 4;
-        Array.prototype.forEach.call(document.querySelectorAll('.shorts-nav'), function(b) { b.style.display = show ? '' : 'none'; });
+        Array.prototype.forEach.call(row.parentNode.querySelectorAll('.shorts-nav'), function(b) { b.style.display = show ? '' : 'none'; });
       }
       toggleNav(); window.addEventListener('resize', toggleNav);
     }
-    function scrollShorts(dir) {
-      var row = document.getElementById('shortsRow');
+    function scrollRow(rowId, dir) {
+      var row = document.getElementById(rowId);
       row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: 'smooth' });
     }
 
