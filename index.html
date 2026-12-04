@@ -652,6 +652,70 @@
     .founder-card .role { color: var(--burgundy-glow); font-weight: 800; font-size: 0.85rem; margin-top: 2px; }
     .founder-card p { color: rgba(245, 242, 235, 0.72); font-size: 0.84rem; line-height: 1.6; margin-top: 6px; }
     @media (max-width: 420px) { .founder-card img { width: 120px; height: 160px; } }
+
+    /* ===== مشاريعنا الكبيرة (بتتملي من الأدمن) ===== */
+    .projects-section {
+      background: linear-gradient(180deg, #0A121D 0%, var(--navy-deep) 100%);
+      border-top: 1px solid rgba(168, 36, 52, 0.35);
+      display: none;
+    }
+    .projects-section.ready { display: block; }
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px;
+      max-width: 980px; margin: 0 auto 38px;
+    }
+    .stat-box {
+      text-align: center; padding: 18px 10px; border-radius: 16px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(201,53,71,0.3);
+    }
+    .stat-box strong { display: block; direction: ltr; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 900; color: #F5DDA9; line-height: 1.1; }
+    .stat-box span { font-size: 0.9rem; font-weight: 700; color: rgba(245,242,235,0.8); }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+    @media (max-width: 680px) {
+      .projects-grid { grid-auto-flow: column; grid-auto-columns: 84%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+      .projects-grid::-webkit-scrollbar { display: none; }
+      .project-card { scroll-snap-align: center; }
+    }
+    .project-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(201,53,71,0.28); border-radius: 18px;
+      overflow: hidden; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+    }
+    .project-card:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(0,0,0,0.5); border-color: rgba(201,53,71,0.7); }
+    .project-media { position: relative; aspect-ratio: 16 / 9; background: #0b1420; overflow: hidden; }
+    .project-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s ease; }
+    .project-card:hover .project-media img { transform: scale(1.06); }
+    .project-media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+    .project-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(10,18,29,0.75)); pointer-events: none; }
+    .play-badge {
+      position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 58px; height: 58px; border-radius: 50%; background: rgba(168,36,52,0.92);
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    .play-badge::before { content: ""; border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent #fff; margin-left: 4px; }
+    .project-card:hover .play-badge { transform: translate(-50%, -50%) scale(1.1); }
+    .project-card.previewing .play-badge { opacity: 0; }
+    .sector-chip {
+      position: absolute; z-index: 2; top: 12px; right: 12px; background: rgba(13,23,36,0.82); color: #F5DDA9;
+      border: 1px solid rgba(245,221,169,0.35); font-size: 0.74rem; font-weight: 800; padding: 3px 12px; border-radius: 50px;
+    }
+    .project-body { padding: 16px 18px 18px; }
+    .project-body h3 { font-size: 1.08rem; font-weight: 900; color: var(--linen); line-height: 1.45; margin-bottom: 6px; }
+    .project-meta { font-size: 0.82rem; font-weight: 700; color: var(--burgundy-glow); margin-bottom: 6px; }
+    .project-body p { font-size: 0.88rem; color: rgba(245,242,235,0.72); line-height: 1.65;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .video-lightbox {
+      position: fixed; inset: 0; z-index: 300; background: rgba(5,10,17,0.92); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .video-lightbox.open { display: flex; }
+    .video-lightbox .vl-frame { width: min(1100px, 100%); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.7); background: #000; }
+    .video-lightbox iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .video-lightbox .vl-caption { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: var(--linen); font-weight: 800; padding: 0 20px; }
+    .vl-close {
+      position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,0.1); border: 1.5px solid rgba(201,53,71,0.7); color: #fff; font-size: 1.1rem; font-weight: 900; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -664,6 +728,7 @@
     </a>
     <ul class="nav-links">
       <li><a href="#showroom">صالة العرض</a></li>
+      <li><a href="#projects" id="navProjects" style="display:none;">مشاريعنا</a></li>
       <li><a href="#sectors">قطاعاتنا</a></li>
       <li><a href="#why-us">لماذا جوكي جروب</a></li>
       <li><a href="#quote" class="nav-cta">اطلب عرض سعر</a></li>
@@ -716,6 +781,25 @@
       </div>
     </div>
   </header>
+
+  <!-- مشاريعنا الكبيرة: البيانات بتيجي من تبويب "المشاريع والأرقام" في الأدمن -->
+  <section class="projects-section" id="projects">
+    <div class="container">
+      <div class="section-head">
+        <small>مشاريع نفتخر بيها</small>
+        <h2>مناقصات وتوريدات نفّذناها</h2>
+        <p>نماذج من شغلنا مع الجهات والشركات الكبيرة — من التصميم لحد التسليم</p>
+      </div>
+      <div class="stats-strip" id="statsStrip"></div>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <div class="video-lightbox" id="videoLightbox" onclick="if(event.target===this) closeVideo()">
+    <button class="vl-close" onclick="closeVideo()" aria-label="إغلاق">✕</button>
+    <div class="vl-frame" id="vlFrame"></div>
+    <div class="vl-caption" id="vlCaption"></div>
+  </div>
 
   <!-- صالة العرض التفاعلية المدمجة -->
   <section class="showroom-section" id="showroom">
@@ -1070,6 +1154,98 @@
       );
       window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + msg, '_blank');
     }
+
+    // ===== مشاريعنا الكبيرة: تحميل من Apps Script =====
+    var HOME_API = 'https://script.google.com/macros/s/AKfycbwkLd5qQw5PXegelQRANzgR-SS_O6SYJoofiFrAZXeDw7eclZV5e3UV5hKhV62RZ4tNSg/exec?page=api';
+    function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var canHoverPreview = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function renderHome(data) {
+      var projects = (data && data.projects) || [], stats = (data && data.stats) || [];
+      if (!projects.length && !stats.length) return;
+      document.getElementById('statsStrip').innerHTML = stats.map(function(s) {
+        return '<div class="stat-box"><strong data-count="' + esc(s.value) + '">' + esc(s.value) + '</strong><span>' + esc(s.label) + '</span></div>';
+      }).join('');
+      var grid = document.getElementById('projectsGrid');
+      grid.innerHTML = projects.map(function(p, i) {
+        var meta = [p.client, p.quantity, p.year].filter(Boolean).map(esc).join(' • ');
+        return '<article class="project-card" data-i="' + i + '">' +
+          '<div class="project-media">' +
+            (p.cover ? '<img src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" referrerpolicy="no-referrer" />' : '') +
+            (p.sector ? '<span class="sector-chip">' + esc(p.sector) + '</span>' : '') +
+            (p.videoId ? '<span class="play-badge" aria-hidden="true"></span>' : '') +
+          '</div>' +
+          '<div class="project-body"><h3>' + esc(p.title) + '</h3>' +
+            (meta ? '<div class="project-meta">' + meta + '</div>' : '') +
+            (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
+          '</div></article>';
+      }).join('');
+      Array.prototype.forEach.call(grid.querySelectorAll('.project-card'), function(card) {
+        var p = projects[+card.getAttribute('data-i')];
+        if (!p.videoId) { card.style.cursor = 'default'; return; }
+        card.addEventListener('click', function() { openVideo(p); });
+        if (canHoverPreview) {
+          var t;
+          card.addEventListener('mouseenter', function() {
+            t = setTimeout(function() {
+              var media = card.querySelector('.project-media');
+              if (media.querySelector('iframe')) return;
+              var f = document.createElement('iframe');
+              f.src = 'https://www.youtube-nocookie.com/embed/' + p.videoId + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + p.videoId + '&playsinline=1&modestbranding=1&rel=0';
+              f.allow = 'autoplay; encrypted-media';
+              f.title = p.title;
+              media.appendChild(f); card.classList.add('previewing');
+            }, 450);
+          });
+          card.addEventListener('mouseleave', function() {
+            clearTimeout(t);
+            var f = card.querySelector('.project-media iframe'); if (f) f.remove();
+            card.classList.remove('previewing');
+          });
+        }
+      });
+      document.getElementById('projects').classList.add('ready');
+      if (projects.length) document.getElementById('navProjects').style.display = '';
+      animateCounters();
+    }
+
+    function animateCounters() {
+      var els = document.querySelectorAll('#statsStrip strong[data-count]');
+      if (!('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(en) {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          var raw = en.target.getAttribute('data-count');
+          var m = raw.match(/[\d,]+/); if (!m) return;
+          var target = parseInt(m[0].replace(/,/g, ''), 10); if (!target) return;
+          var useComma = m[0].indexOf(',') !== -1, start = null, dur = 1400;
+          function step(ts) {
+            if (!start) start = ts;
+            var k = Math.min(1, (ts - start) / dur), v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+            var txt = useComma ? v.toLocaleString('en-US') : String(v);
+            en.target.textContent = raw.replace(m[0], txt);
+            if (k < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.4 });
+      Array.prototype.forEach.call(els, function(el) { io.observe(el); });
+    }
+
+    function openVideo(p) {
+      document.getElementById('vlFrame').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + p.videoId +
+        '?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="' + esc(p.title) + '"></iframe>';
+      document.getElementById('vlCaption').textContent = p.title;
+      document.getElementById('videoLightbox').classList.add('open');
+    }
+    function closeVideo() {
+      document.getElementById('videoLightbox').classList.remove('open');
+      document.getElementById('vlFrame').innerHTML = '';
+    }
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeVideo(); });
+
+    fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() {});
   </script>
 </body>
 </html>
