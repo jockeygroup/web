@@ -74,8 +74,10 @@
     "jobTitle": "المؤسس والمدير التنفيذي"
   },
   "description": "جوكي جروب لليونيفورم: تصميم وتصنيع وتوريد الزي الموحد للمطاعم والكافيهات، المستشفيات، المصانع، والشركات والفنادق، وتوريدات المناقصات.",
+  "telephone": "+20663223333",
   "address": {
     "@type": "PostalAddress",
+    "streetAddress": "73 تقاطع شارع سعد زغلول ومختار سعيد، برج الحرية",
     "addressLocality": "بورسعيد",
     "addressRegion": "Port Said",
     "addressCountry": "EG"
@@ -189,7 +191,23 @@
       opacity: 1 !important;
     }
     .nav-cta:hover { background: var(--burgundy-hover); }
-    @media (max-width: 820px) { .nav-links { display: none; } }
+    .nav-toggle {
+      display: none; background: transparent; border: 1px solid rgba(245,242,235,0.35); color: var(--linen);
+      width: 44px; height: 40px; border-radius: 10px; font-size: 1.35rem; cursor: pointer; line-height: 1;
+    }
+    @media (max-width: 1100px) {
+      .nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .nav-links {
+        display: none; position: absolute; top: 100%; right: 0; left: 0;
+        flex-direction: column; align-items: stretch; gap: 0;
+        background: rgba(13, 23, 36, 0.98); border-top: 1px solid rgba(168,36,52,0.4);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.5); padding: 6px 0 14px;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li { list-style: none; }
+      .nav-links a { display: block; padding: 13px 24px; font-size: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .nav-links .nav-cta { margin: 12px 20px 0; text-align: center; padding: 11px 18px; border-bottom: none; }
+    }
 
     /* ===== واجهة الإنترو: مسرح الدوران التفاعلي 3D ===== */
     .hero {
@@ -596,6 +614,10 @@
       color: rgba(245, 242, 235, 0.72);
     }
     footer strong { color: var(--linen); }
+    @media (max-width: 680px) { footer { padding-bottom: 84px; } }
+    .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-bottom: 16px; }
+    .contact-row a { color: var(--linen); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+    .contact-row a:hover { color: #F5DDA9; }
 
     .wa-float {
       position: fixed;
@@ -780,11 +802,14 @@
       <img id="brandLogoImg" class="brand-logo-img" src="images/logo.png" alt="Jockey Group Logo" />
       <span class="brand-text">JOCKEY GROUP</span>
     </a>
-    <ul class="nav-links">
-      <li><a href="#showroom">صالة العرض</a></li>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="navLinks">☰</button>
+    <ul class="nav-links" id="navLinks">
       <li><a href="#projects" id="navProjects" style="display:none;">مشاريعنا</a></li>
+      <li><a href="#showroom">صالة العرض</a></li>
+      <li><a href="#guide" id="navGuide" style="display:none;">دليل اليونيفورم</a></li>
       <li><a href="#sectors">قطاعاتنا</a></li>
       <li><a href="#why-us">لماذا جوكي جروب</a></li>
+      <li><a href="#about">عن جوكي جروب</a></li>
       <li><a href="#quote" class="nav-cta">اطلب عرض سعر</a></li>
     </ul>
   </nav>
@@ -978,7 +1003,6 @@
         <h2>خبرة تتجاوز 20 عاماً في صناعة هوية فرق العمل</h2>
         <p>خلف كل تجربة ناجحة يقدمها فريقك، مظهر موحد يمنحهم الثقة ويعكس هيبة المكان. في جوكي جروب لا ننتج زياً عادياً؛ بل نبتكر هوية متكاملة لفرق العمل في المطاعم والمؤسسات، مدروسة بعناية من نوع النسيج وحتى متانة الغرزة.</p>
         <p>نجمع بين المظهر العصري الذي يليق بأرقى المطاعم والشركات، وقوة التحمل التي تحتاجها بيئات العمل الحقيقية — ليبقى مظهر فريقك في أفضل صورة، كل يوم وبنفس الجودة.</p>
-        <div class="about-stat"><strong>+20</strong><span>سنة خبرة في صناعة وتوريد الزي الموحد</span></div>
       </div>
       <div class="about-side">
       <div class="brand-video" id="brandVideo" onclick="openVideo({videoId:'DGzK4j003oQ', title:'برومو جوكي جروب'})" role="button" tabindex="0" aria-label="شغّل فيديو جوكي جروب">
@@ -1046,6 +1070,12 @@
   </section>
 
   <footer>
+    <div class="contact-row">
+      <a href="https://www.google.com/maps/search/?api=1&query=%D8%A8%D8%B1%D8%AC%20%D8%A7%D9%84%D8%AD%D8%B1%D9%8A%D8%A9%2073%20%D8%B4%D8%A7%D8%B1%D8%B9%20%D8%B3%D8%B9%D8%AF%20%D8%B2%D8%BA%D9%84%D9%88%D9%84%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A8%D9%88%D8%B1%D8%B3%D8%B9%D9%8A%D8%AF" target="_blank" rel="noopener">
+        <span aria-hidden="true">📍</span> 73 تقاطع شارع سعد زغلول ومختار سعيد، برج الحرية — بورسعيد
+      </a>
+      <a href="tel:+20663223333"><span aria-hidden="true">☎</span> <span dir="ltr">066 3223333</span></a>
+    </div>
     <div class="social-row" id="socialRow"></div>
     <p style="margin-bottom:6px;">جوكي جروب لليونيفورم — Jockey Group Uniform | يونيفورم مكانك عندنا<br>تصميم وتصنيع وتوريد الزي الموحد للمطاعم والمستشفيات والمصانع والشركات، وتوريدات المناقصات للجهات والشركات من بورسعيد لكل محافظات مصر.</p>
     <p>© 2026 <strong>JOCKEY GROUP</strong> — جميع الحقوق محفوظة.</p>
@@ -1057,6 +1087,21 @@
 
   <script>
     var WHATSAPP_NUMBER = '201276789476';
+
+    /* قائمة الموبايل */
+    (function() {
+      var btn = document.getElementById('navToggle'), menu = document.getElementById('navLinks');
+      function close() { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.textContent = '☰'; }
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var open = !menu.classList.contains('open');
+        menu.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? '✕' : '☰';
+      });
+      menu.addEventListener('click', function(e) { if (e.target.closest('a')) close(); });
+      document.addEventListener('click', function(e) { if (!e.target.closest('.navbar')) close(); });
+    })();
 
     // 1. إظهار اللوجو تلقائياً لو ملف images/logo.png موجود بدون ما يظهر مربع مكسور لو مش موجود
     (function loadLogo() {
@@ -1254,12 +1299,14 @@
       var guides = all.filter(function(p) { return kindOf(p) === 'guide' && p.videoId; });
       if (guides.length) renderShortRow('guideRow', guides, function() {
         document.getElementById('guide').classList.add('ready');
+        document.getElementById('navGuide').style.display = '';
         document.getElementById('guideRow').classList.toggle('centered', guides.length <= 5);
       });
       if (!projects.length && !shorts.length && !stats.length) return;
       if (shorts.length) renderShortRow('shortsRow', shorts, function() { document.getElementById('shortsBlock').classList.add('ready'); });
       document.getElementById('statsStrip').innerHTML = stats.map(function(s) {
-        return '<div class="stat-box"><strong data-count="' + esc(s.value) + '">' + esc(s.value) + '</strong><span>' + esc(s.label) + '</span></div>';
+        var v = String(s.value || '').replace(/\d{5,}/, function(n) { return Number(n).toLocaleString('en-US'); });
+        return '<div class="stat-box"><strong data-count="' + esc(v) + '">' + esc(v) + '</strong><span>' + esc(s.label) + '</span></div>';
       }).join('');
       var grid = document.getElementById('projectsGrid');
       grid.innerHTML = projects.map(function(p, i) {
@@ -1272,7 +1319,7 @@
           '</div>' +
           '<div class="project-body"><h3>' + esc(p.title) + '</h3>' +
             (meta ? '<div class="project-meta">' + meta + '</div>' : '') +
-            (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
+            (p.description ? '<p>' + esc(p.description).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '') + '</p>' : '') +
           '</div></article>';
       }).join('');
       Array.prototype.forEach.call(grid.querySelectorAll('.project-card'), function(card) {
@@ -1314,7 +1361,7 @@
           var raw = en.target.getAttribute('data-count');
           var m = raw.match(/[\d,]+/); if (!m) return;
           var target = parseInt(m[0].replace(/,/g, ''), 10); if (!target) return;
-          var useComma = m[0].indexOf(',') !== -1, start = null, dur = 1400;
+          var useComma = m[0].indexOf(',') !== -1 || target >= 10000, start = null, dur = 1400;
           function step(ts) {
             if (!start) start = ts;
             var k = Math.min(1, (ts - start) / dur), v = Math.round(target * (1 - Math.pow(1 - k, 3)));
