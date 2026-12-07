@@ -665,19 +665,28 @@
     }
     .about-stat strong { font-size: 1.9rem; font-weight: 900; color: #F5DDA9; direction: ltr; }
     .about-stat span { font-size: 0.9rem; font-weight: 700; color: var(--linen); }
-    .founder-card {
-      display: flex; align-items: center; gap: 16px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(201, 53, 71, 0.32);
-      border-radius: 18px; padding: 16px;
+    .founder-band {
+      max-width: 1020px; margin: clamp(36px, 5vw, 56px) auto 0;
+      display: grid; grid-template-columns: 1fr 1.15fr; align-items: center;
+      background: #000; border-radius: 22px; overflow: hidden; border: 1px solid rgba(201, 53, 71, 0.35);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
     }
-    .founder-card img {
-      width: 150px; height: 200px; object-fit: cover; object-position: 50% 0%;
-      border-radius: 14px; border: 2px solid rgba(201, 53, 71, 0.6); flex-shrink: 0; background: #111;
+    .fb-photo { position: relative; align-self: stretch; min-height: 420px; }
+    .fb-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+    .fb-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(0,0,0,0) 55%, #000 100%); }
+    .fb-text { padding: clamp(26px, 4vw, 48px); }
+    .fb-text small { color: var(--burgundy-glow); font-weight: 900; font-size: 0.88rem; letter-spacing: 0.5px; }
+    .fb-quote { font-size: clamp(1.25rem, 2.3vw, 1.75rem); font-weight: 900; line-height: 1.6; margin: 10px 0 18px; color: var(--linen); }
+    .fb-quote::before { content: "«"; color: var(--burgundy-glow); margin-left: 4px; }
+    .fb-quote::after { content: "»"; color: var(--burgundy-glow); margin-right: 4px; }
+    .fb-line { width: 56px; height: 3px; background: #F5DDA9; border-radius: 3px; margin-bottom: 12px; }
+    .fb-text h3 { font-size: 1.3rem; font-weight: 900; color: var(--linen); }
+    .fb-role { color: #F5DDA9; font-weight: 800; font-size: 0.92rem; }
+    @media (max-width: 760px) {
+      .founder-band { grid-template-columns: 1fr; }
+      .fb-photo { min-height: 0; aspect-ratio: 1 / 1; }
+      .fb-photo::after { background: linear-gradient(180deg, rgba(0,0,0,0) 60%, #000 100%); }
     }
-    .founder-card h3 { font-size: 1.12rem; font-weight: 900; color: var(--linen); }
-    .founder-card .role { color: var(--burgundy-glow); font-weight: 800; font-size: 0.85rem; margin-top: 2px; }
-    .founder-card p { color: rgba(245, 242, 235, 0.72); font-size: 0.84rem; line-height: 1.6; margin-top: 6px; }
-    @media (max-width: 420px) { .founder-card img { width: 120px; height: 160px; } }
 
     /* ===== مشاريعنا الكبيرة (بتتملي من الأدمن) ===== */
     .projects-section {
@@ -1010,14 +1019,23 @@
         <span class="play-badge" aria-hidden="true"></span>
         <span class="bv-label">▶ شوف فيديو جوكي جروب</span>
       </div>
-      <div class="founder-card">
-        <img src="images/founder.jpg" alt="أحمد حنفي - مؤسس جوكي جروب لليونيفورم" loading="lazy" width="378" height="504" />
-        <div>
-          <h3>أحمد حنفي</h3>
-          <div class="role">المؤسس والمدير التنفيذي</div>
-          <p>بخبرة تتجاوز 20 عاماً في تصنيع وتوريد اليونيفورم للمطاعم والمستشفيات والمصانع والشركات.</p>
-        </div>
       </div>
+    </div>
+
+    <!-- كلمة المؤسس -->
+    <div class="founder-band">
+      <div class="fb-photo">
+        <picture>
+          <source srcset="images/founder-lg.webp" type="image/webp" />
+          <img src="images/founder-lg.jpg" alt="أحمد حنفي - المؤسس والمدير التنفيذي لجوكي جروب لليونيفورم" loading="lazy" width="768" height="1024" />
+        </picture>
+      </div>
+      <div class="fb-text">
+        <small>كلمة المؤسس</small>
+        <blockquote class="fb-quote">نحن لا نصنع يونيفورم فقط، بل نصنع الصورة التي يراها عملاؤك عن مكانك كل يوم.</blockquote>
+        <div class="fb-line"></div>
+        <h3>أحمد حنفي</h3>
+        <div class="fb-role">المؤسس والمدير التنفيذي — جوكي جروب</div>
       </div>
     </div>
   </section>
