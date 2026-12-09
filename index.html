@@ -649,6 +649,32 @@
     }
     footer strong { color: var(--linen); }
     @media (max-width: 680px) { footer { padding-bottom: 84px; } }
+    .yt-more { text-align: center; margin-top: 22px; }
+    .yt-btn {
+      display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 900; font-size: 0.95rem;
+      color: #fff; background: #E62117; padding: 10px 22px; border-radius: 50px; box-shadow: 0 10px 22px rgba(230,33,23,0.28); transition: transform 0.2s;
+    }
+    .yt-btn:hover { transform: translateY(-2px); }
+    .yt-btn svg { width: 22px; height: 22px; fill: #fff; }
+
+    .follow-strip { background: linear-gradient(135deg, #111D2C, #0A121D); border-top: 1px solid rgba(255,255,255,0.06); padding: clamp(34px, 5vw, 52px) 20px; }
+    .follow-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
+    .follow-text small { color: var(--burgundy-glow); font-weight: 900; font-size: 0.85rem; }
+    .follow-text h2 { color: var(--linen); font-size: clamp(1.25rem, 2.6vw, 1.6rem); font-weight: 900; margin: 2px 0 6px; }
+    .follow-text p { color: rgba(245,242,235,0.7); font-size: 0.92rem; }
+    .follow-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .follow-btn {
+      display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; font-weight: 900; font-size: 0.95rem;
+      padding: 11px 20px; border-radius: 14px; transition: transform 0.2s, filter 0.2s; min-width: 140px; justify-content: center;
+    }
+    .follow-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .follow-btn svg { width: 22px; height: 22px; fill: #fff; flex: none; }
+    .follow-btn.youtube { background: #E62117; }
+    .follow-btn.facebook { background: #1877F2; }
+    .follow-btn.instagram { background: linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF); }
+    @media (max-width: 600px) { .follow-inner { flex-direction: column; text-align: center; } .follow-btns { justify-content: center; width: 100%; } .follow-btn { flex: 1 1 140px; } }
+    .team-login { display: inline-block; margin-top: 10px; color: rgba(245,242,235,0.38); font-size: 0.78rem; text-decoration: none; }
+    .team-login:hover { color: rgba(245,242,235,0.75); }
     .contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-bottom: 16px; }
     .contact-row a { color: var(--linen); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
     .contact-row a:hover { color: #F5DDA9; }
@@ -915,6 +941,7 @@
       </div>
       <div class="stats-strip" id="statsStrip"></div>
       <div class="projects-grid" id="projectsGrid"></div>
+      <div class="yt-more"><a class="yt-btn" href="https://www.youtube.com/playlist?list=PLSwqchdHtXFk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg> شوف كل مشاريعنا على يوتيوب</a></div>
       <div class="shorts-block" id="shortsBlock">
         <h3 class="shorts-title">لقطات من مشاريعنا</h3>
         <div class="shorts-wrap">
@@ -922,6 +949,7 @@
           <div class="shorts-row" id="shortsRow"></div>
           <button class="shorts-nav next" onclick="scrollRow('shortsRow', -1)" aria-label="التالي">❮</button>
         </div>
+        <div class="yt-more"><a class="yt-btn" href="https://www.youtube.com/playlist?list=PLFtreqDmEpqw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg> شوف كل اللقطات على يوتيوب</a></div>
       </div>
       <div class="portal-strip">
         <div>
@@ -978,6 +1006,7 @@
         <div class="shorts-row" id="guideRow"></div>
         <button class="shorts-nav next" onclick="scrollRow('guideRow', -1)" aria-label="التالي">❮</button>
       </div>
+      <div class="yt-more"><a class="yt-btn" href="https://www.youtube.com/playlist?list=PLefF3VELrY1A" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg> شوف كل فيديوهات الدليل على يوتيوب</a></div>
     </div>
   </section>
 
@@ -1130,6 +1159,18 @@
     </div>
   </section>
 
+  <!-- تابعنا على السوشيال ميديا -->
+  <section class="follow-strip" id="follow">
+    <div class="follow-inner">
+      <div class="follow-text">
+        <small>تابعنا</small>
+        <h2>تابع شغلنا الجديد أول بأول</h2>
+        <p>مشاريع، لقطات من التصنيع، ونصايح تساعدك تختار اليونيفورم الصح.</p>
+      </div>
+      <div class="follow-btns" id="followBtns"></div>
+    </div>
+  </section>
+
   <footer>
     <div class="contact-row">
       <a href="https://www.google.com/maps/search/?api=1&query=%D8%A8%D8%B1%D8%AC%20%D8%A7%D9%84%D8%AD%D8%B1%D9%8A%D8%A9%2073%20%D8%B4%D8%A7%D8%B1%D8%B9%20%D8%B3%D8%B9%D8%AF%20%D8%B2%D8%BA%D9%84%D9%88%D9%84%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A8%D9%88%D8%B1%D8%B3%D8%B9%D9%8A%D8%AF" target="_blank" rel="noopener">
@@ -1140,6 +1181,7 @@
     <div class="social-row" id="socialRow"></div>
     <p style="margin-bottom:6px;">جوكي جروب لليونيفورم — Jockey Group Uniform | يونيفورم مكانك عندنا<br>تصميم وتصنيع وتوريد الزي الموحد للمطاعم والمستشفيات والمصانع والشركات، وتوريدات المناقصات للجهات والشركات من بورسعيد لكل محافظات مصر.</p>
     <p>© 2026 <strong>JOCKEY GROUP</strong> — جميع الحقوق محفوظة.</p>
+    <a class="team-login" href="/admin/" rel="nofollow">🔒 دخول فريق العمل</a>
   </footer>
 
   <a class="wa-float" href="https://wa.me/201276789476?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%AC%D9%88%D9%83%D9%8A%20%D8%AC%D8%B1%D9%88%D8%A8%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1%20%D9%84%D9%84%D9%8A%D9%88%D9%86%D9%8A%D9%81%D9%88%D8%B1%D9%85" target="_blank" rel="noopener">
@@ -1512,6 +1554,12 @@
       row.innerHTML = Object.keys(icons).filter(function(k) { return SOCIAL_LINKS[k]; }).map(function(k) {
         return '<a href="' + SOCIAL_LINKS[k] + '" target="_blank" rel="noopener" aria-label="' + icons[k][0] + '" title="' + icons[k][0] + '"><svg viewBox="0 0 24 24">' + icons[k][1] + '</svg></a>';
       }).join('');
+      // شريط "تابعنا": يوتيوب وفيسبوك وإنستجرام (اللي لينكه فاضي مش بيظهر)
+      var follow = document.getElementById('followBtns');
+      follow.innerHTML = ['youtube', 'facebook', 'instagram'].filter(function(k) { return SOCIAL_LINKS[k]; }).map(function(k) {
+        return '<a class="follow-btn ' + k + '" href="' + SOCIAL_LINKS[k] + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons[k][1] + '</svg>' + icons[k][0] + '</a>';
+      }).join('');
+      if (!follow.innerHTML) document.getElementById('follow').style.display = 'none';
     })();
     document.getElementById('brandVideo').addEventListener('keydown', function(e) { if (e.key === 'Enter') this.click(); });
   </script>
