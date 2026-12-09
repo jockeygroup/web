@@ -74,6 +74,9 @@
       display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
     .pc-logo img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+    .pc-logo.wide { width: 128px; height: 74px; background: #0B1520; border: 1px solid rgba(245, 221, 169, 0.35); }
+    .pc-logo.wide img { padding: 8px 10px; }
+    @media (max-width: 420px) { .pc-head { flex-direction: column; align-items: flex-start; } }
     .pc-logo span { direction: ltr; font-weight: 900; color: var(--teal-deep); font-size: 0.95rem; line-height: 1.1; text-align: center; }
     .pc-head small { color: var(--teal-light); font-weight: 800; font-size: 0.8rem; }
     .pc-head h2 { font-size: 1.2rem; font-weight: 900; line-height: 1.4; }
@@ -123,7 +126,7 @@
       <!-- لإضافة جهة جديدة: انسخ الكارت ده كله وغيّر الاسم والوصف واللينك -->
       <article class="portal-card">
         <div class="pc-head">
-          <div class="pc-logo"><span>ITS<br>Agro</span></div>
+          <div class="pc-logo wide"><img src="/images/partners/mostaqbal-misr.png" alt="جهاز مستقبل مصر للتنمية المستدامة" width="280" height="134" /></div>
           <div>
             <small>جهاز مستقبل مصر</small>
             <h2>مدارس مستقبل مصر الزراعية للتكنولوجيا التطبيقية</h2>
