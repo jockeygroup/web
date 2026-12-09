@@ -123,6 +123,9 @@
       --burgundy-glow: #C93547;
       --text-muted: #5A6778;
       --border: #DDD5C7;
+      --teal: #14B8A6;
+      --teal-light: #5EEAD4;
+      --teal-deep: #0F766E;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
@@ -191,6 +194,36 @@
       opacity: 1 !important;
     }
     .nav-cta:hover { background: var(--burgundy-hover); }
+    .nav-portal {
+      color: var(--teal-light) !important; opacity: 1 !important; font-weight: 800 !important;
+      border: 1.5px solid rgba(20, 184, 166, 0.7); padding: 6px 14px; border-radius: 50px;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .nav-portal::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2DD4BF; box-shadow: 0 0 8px #2DD4BF; }
+    .nav-portal:hover { background: rgba(20, 184, 166, 0.14); }
+
+    /* شريط بوابة العملاء (فيروزي) */
+    .portal-strip {
+      margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+      background: linear-gradient(120deg, rgba(20,184,166,0.16), rgba(15,118,110,0.06));
+      border: 1px solid rgba(20,184,166,0.45); border-radius: 18px; padding: 20px 24px; position: relative; overflow: hidden;
+    }
+    .portal-strip::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #2DD4BF, #0F766E); }
+    .portal-strip small { color: var(--teal-light); font-weight: 900; font-size: 0.82rem; }
+    .portal-strip h3 { color: var(--linen); font-size: 1.15rem; font-weight: 900; margin: 2px 0 4px; }
+    .portal-strip p { color: rgba(245,242,235,0.72); font-size: 0.9rem; line-height: 1.7; }
+    .portal-btn {
+      background: linear-gradient(135deg, #14B8A6, #0F766E); color: #fff; font-weight: 900; text-decoration: none;
+      padding: 11px 22px; border-radius: 50px; white-space: nowrap; box-shadow: 0 10px 22px rgba(15,118,110,0.35); transition: transform 0.2s;
+    }
+    .portal-btn:hover { transform: translateY(-2px); }
+    .portal-link {
+      display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: var(--teal-light); font-weight: 800;
+      font-size: 0.84rem; text-decoration: none; border: 1px solid rgba(20,184,166,0.45); padding: 4px 12px; border-radius: 50px;
+    }
+    .portal-link::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2DD4BF; box-shadow: 0 0 6px #2DD4BF; }
+    .portal-link:hover { background: rgba(20,184,166,0.14); }
+    @media (max-width: 600px) { .portal-strip { padding: 18px; } .portal-btn { width: 100%; text-align: center; } }
     .nav-toggle {
       display: none; background: transparent; border: 1px solid rgba(245,242,235,0.35); color: var(--linen);
       width: 44px; height: 40px; border-radius: 10px; font-size: 1.35rem; cursor: pointer; line-height: 1;
@@ -207,6 +240,7 @@
       .nav-links li { list-style: none; }
       .nav-links a { display: block; padding: 13px 24px; font-size: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
       .nav-links .nav-cta { margin: 12px 20px 0; text-align: center; padding: 11px 18px; border-bottom: none; }
+      .nav-links .nav-portal { display: flex; justify-content: center; margin: 12px 20px 0; padding: 10px 18px; border: 1.5px solid rgba(20, 184, 166, 0.7); }
     }
 
     /* ===== واجهة الإنترو: مسرح الدوران التفاعلي 3D ===== */
@@ -705,7 +739,7 @@
     }
     .stat-box strong { display: block; direction: ltr; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 900; color: #F5DDA9; line-height: 1.1; }
     .stat-box span { font-size: 0.9rem; font-weight: 700; color: rgba(245,242,235,0.8); }
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 390px)); justify-content: center; gap: 22px; }
     @media (max-width: 680px) {
       .projects-grid { grid-auto-flow: column; grid-auto-columns: 84%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
       .projects-grid::-webkit-scrollbar { display: none; }
@@ -819,6 +853,7 @@
       <li><a href="#sectors">قطاعاتنا</a></li>
       <li><a href="#why-us">لماذا جوكي جروب</a></li>
       <li><a href="#about">عن جوكي جروب</a></li>
+      <li><a href="/portal/" class="nav-portal">بوابة العملاء</a></li>
       <li><a href="#quote" class="nav-cta">اطلب عرض سعر</a></li>
     </ul>
   </nav>
@@ -887,6 +922,14 @@
           <div class="shorts-row" id="shortsRow"></div>
           <button class="shorts-nav next" onclick="scrollRow('shortsRow', -1)" aria-label="التالي">❮</button>
         </div>
+      </div>
+      <div class="portal-strip">
+        <div>
+          <small>بوابة العملاء</small>
+          <h3>تابع طلبات مؤسستك أونلاين</h3>
+          <p>لكبار عملائنا من الجهات والمؤسسات بوابة خاصة لمتابعة المقاسات والتصنيع والتسليم.</p>
+        </div>
+        <a class="portal-btn" href="/portal/">ادخل بوابة العملاء ←</a>
       </div>
     </div>
   </section>
@@ -1105,6 +1148,8 @@
 
   <script>
     var WHATSAPP_NUMBER = '201276789476';
+    /* مشاريع ليها بوابة متابعة: كود المشروع ← الكلام اللي يظهر على الكارت */
+    var PORTAL_PROJECTS = { 'PRJ-002': 'بوابة متابعة طلبات المدارس أونلاين ←' };
 
     /* قائمة الموبايل */
     (function() {
@@ -1338,6 +1383,7 @@
           '<div class="project-body"><h3>' + esc(p.title) + '</h3>' +
             (meta ? '<div class="project-meta">' + meta + '</div>' : '') +
             (p.description ? '<p>' + esc(p.description).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '') + '</p>' : '') +
+            (PORTAL_PROJECTS[p.id] ? '<a class="portal-link" href="/portal/" onclick="event.stopPropagation()">' + PORTAL_PROJECTS[p.id] + '</a>' : '') +
           '</div></article>';
       }).join('');
       Array.prototype.forEach.call(grid.querySelectorAll('.project-card'), function(card) {
