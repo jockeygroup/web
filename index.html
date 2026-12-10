@@ -537,19 +537,28 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .showroom-toolbar span { font-size: 0.86rem; color: var(--linen); opacity: 0.85; font-weight: 700; }
+    .showroom-toolbar { justify-content: center !important; gap: 10px 12px !important; }
+    @media (max-width: 600px) {
+      .showroom-toolbar { gap: 7px !important; }
+      .sr-chip { font-size: 0.74rem !important; padding: 5px 10px !important; }
+      .showroom-toolbar .btn-fs { width: 100%; padding: 10px !important; font-size: 0.9rem !important; }
+    }
+    .sr-chip {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 800; color: #F5DDA9;
+      background: rgba(245, 221, 169, 0.08); border: 1px solid rgba(245, 221, 169, 0.22); padding: 6px 14px; border-radius: 50px;
+    }
     .btn-fs {
-      background: rgba(139, 30, 43, 0.28);
-      color: var(--linen);
-      border: 1px solid rgba(201, 53, 71, 0.6);
-      padding: 6px 16px;
+      background: var(--burgundy-bright);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
       border-radius: 50px;
-      font-weight: 700;
+      font-weight: 900;
       font-size: 0.84rem;
       cursor: pointer;
       transition: 0.2s;
     }
-    .btn-fs:hover { background: var(--burgundy-bright); color: #fff; }
+    .btn-fs:hover { background: var(--burgundy-hover); color: #fff; }
 
     .showroom-frame-box {
       position: relative;
@@ -558,13 +567,24 @@
       min-height: 460px;
       border-radius: 20px;
       overflow: hidden;
-      border: 2px solid rgba(168, 36, 52, 0.5);
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.65);
-      background: var(--navy);
+      border: 1px solid rgba(245, 221, 169, 0.14);
+      /* نفس لون الصفحة من الأطراف + سبوتين نور على التلت الأول والتاني */
+      background:
+        radial-gradient(ellipse 24% 32% at 33.3% 0%, rgba(245, 221, 169, 0.16), transparent 70%),
+        radial-gradient(ellipse 24% 32% at 66.6% 0%, rgba(245, 221, 169, 0.16), transparent 70%),
+        radial-gradient(ellipse 22% 62% at 33.3% 42%, rgba(88, 116, 152, 0.42), transparent 72%),
+        radial-gradient(ellipse 22% 62% at 66.6% 42%, rgba(88, 116, 152, 0.42), transparent 72%),
+        radial-gradient(ellipse 75% 85% at 50% 40%, #16243A 0%, var(--navy-deep) 85%);
     }
     .showroom-frame-box iframe { width: 100%; height: 100%; border: 0; display: block; }
     @media (max-width: 768px) {
-      .showroom-frame-box { aspect-ratio: auto; height: 74vh; min-height: 440px; }
+      .showroom-frame-box { aspect-ratio: auto; height: 74vh; min-height: 440px;
+        background:
+          radial-gradient(ellipse 36% 22% at 33.3% 0%, rgba(245, 221, 169, 0.16), transparent 70%),
+          radial-gradient(ellipse 36% 22% at 66.6% 0%, rgba(245, 221, 169, 0.16), transparent 70%),
+          radial-gradient(ellipse 34% 40% at 33.3% 45%, rgba(88, 116, 152, 0.42), transparent 72%),
+          radial-gradient(ellipse 34% 40% at 66.6% 45%, rgba(88, 116, 152, 0.42), transparent 72%),
+          radial-gradient(ellipse 90% 80% at 50% 45%, #16243A 0%, var(--navy-deep) 85%); }
     }
 
     /* ===== قسم القطاعات ===== */
@@ -978,8 +998,10 @@
       </div>
 
       <div class="showroom-toolbar">
-        <span>نصيحة: اضغط "ملء الشاشة" لتجربة عرض كاملة</span>
-        <button class="btn-fs" onclick="toggleShowroomFullscreen()">عرض بملء الشاشة ⛶</button>
+        <span class="sr-chip">👆 دوس على أي قطعة</span>
+        <span class="sr-chip">🔄 قلّبها وشوف ضهرها</span>
+        <span class="sr-chip">🔍 قرّب على الخامة</span>
+        <button class="btn-fs" onclick="toggleShowroomFullscreen()">افتح الصالة بملء الشاشة ⛶</button>
       </div>
 
       <div class="showroom-frame-box" id="showroomFrameBox">
