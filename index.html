@@ -1318,7 +1318,35 @@
       tryNext();
     }
 
-    document.querySelectorAll('.carousel-item img').forEach(smartLoadPiece);
+    // صور الواجهة: بتيجي من صالة العرض (أكتر موديلين اتشافوا + أحدث موديلين، أو اللي اخترتهم من الأدمن)
+    // ولو مفيش نت/بيانات بنرجع للصور الثابتة اللي في فولدر images
+    var heroApplied = false;
+    function loadStaticPiece(imgEl) { smartLoadPiece(imgEl); }
+    function applyHero(list) {
+      if (heroApplied) return;
+      heroApplied = true;
+      var imgs = document.querySelectorAll('.carousel-item img');
+      var ok = list && list.length === imgs.length;
+      Array.prototype.forEach.call(imgs, function(imgEl, i) {
+        if (!ok || !list[i] || !list[i].img) { loadStaticPiece(imgEl); return; }
+        imgEl.setAttribute('referrerpolicy', 'no-referrer');
+        imgEl.onload = function() { imgEl.classList.add('ready'); };
+        imgEl.onerror = function() { imgEl.onerror = null; imgEl.onload = null; loadStaticPiece(imgEl); };
+        if (list[i].name) imgEl.alt = list[i].name + ' - جوكي جروب';
+        imgEl.src = list[i].img;
+      });
+    }
+    var heroCache = null;
+    try { heroCache = JSON.parse(localStorage.getItem('jg_hero') || 'null'); } catch (e) {}
+    if (heroCache && heroCache.length === 4) applyHero(heroCache);
+    else setTimeout(function() { applyHero(null); }, 2500);
+    function gotHero(list) {
+      try {
+        if (list && list.length === 4) localStorage.setItem('jg_hero', JSON.stringify(list));
+        else localStorage.removeItem('jg_hero');
+      } catch (e) {}
+      applyHero(list && list.length === 4 ? list : null);
+    }
 
     // 3. منطق الدوران التفاعلي 3D (بالأسهم + السحب + الضغط على أي قطعة + دوران تلقائي هادي)
     var items = Array.prototype.slice.call(document.querySelectorAll('.carousel-item'));
@@ -1419,6 +1447,7 @@
     var canHoverPreview = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     function renderHome(data) {
+      gotHero(data && data.hero);
       var all = (data && data.projects) || [], stats = (data && data.stats) || [];
       function kindOf(p) { return p.kind || (p.vertical ? 'clip' : 'project'); }
       var projects = all.filter(function(p) { return kindOf(p) === 'project'; });
@@ -1556,7 +1585,7 @@
     }
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeVideo(); });
 
-    fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() {});
+    fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() { gotHero(null); });
 
     // ===== أيقونات السوشيال: غيّر اللينكات من هنا (اللي فاضي مش بيظهر) =====
     var SOCIAL_LINKS = {
