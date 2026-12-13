@@ -74,7 +74,7 @@
     "jobTitle": "المؤسس والمدير التنفيذي"
   },
   "description": "جوكي جروب لليونيفورم: تصميم وتصنيع وتوريد الزي الموحد للمطاعم والكافيهات، المستشفيات، المصانع، والشركات والفنادق، وتوريدات المناقصات.",
-  "telephone": "+20663223333",
+  "telephone": "+201276789476",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "73 تقاطع شارع سعد زغلول ومختار سعيد، برج الحرية",
@@ -105,7 +105,85 @@
     "يونيفورم حفلات وفعاليات",
     "تطريز لوجو",
     "توريدات مناقصات الزي الموحد"
-  ]
+  ],
+  "contactPoint": [
+    {
+      "@type": "ContactPoint",
+      "telephone": "+201276789476",
+      "contactType": "sales",
+      "availableLanguage": [
+        "Arabic",
+        "English"
+      ],
+      "areaServed": "EG"
+    },
+    {
+      "@type": "ContactPoint",
+      "telephone": "+20663223333",
+      "contactType": "customer service",
+      "availableLanguage": [
+        "Arabic"
+      ]
+    }
+  ],
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Saturday",
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "opens": "13:00",
+      "closes": "23:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Friday",
+      "opens": "14:00",
+      "closes": "23:00"
+    }
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "تشكيلة يونيفورم جوكي جروب",
+    "itemListElement": [
+      {
+        "@type": "OfferCatalog",
+        "name": "يونيفورم مطاعم وكافيهات",
+        "description": "جاكيتات شيف، مرايل باريستا وويتر، كابات، وتيشيرتات بولو بلوجو المكان"
+      },
+      {
+        "@type": "OfferCatalog",
+        "name": "يونيفورم طبي ومستشفيات",
+        "description": "سكراب طبي، بالطو أطباء وتمريض بخامات تتحمل التعقيم والغسيل"
+      },
+      {
+        "@type": "OfferCatalog",
+        "name": "يونيفورم مصانع وسلامة مهنية",
+        "description": "أوفرولات وأفارولات بعواكس، أوفرشيرت سيفتي، بنطلونات كارجو"
+      },
+      {
+        "@type": "OfferCatalog",
+        "name": "يونيفورم شركات وفنادق",
+        "description": "قمصان كلاسيك، بولو، بليزر حريمي، سويتشرتات وهوديز بشعار الشركة"
+      },
+      {
+        "@type": "OfferCatalog",
+        "name": "يونيفورم حفلات وفعاليات ومدارس",
+        "description": "يونيفورم ضيافة وهوستس، تيشيرتات وكابات فعاليات، زي مدرسي موحد"
+      },
+      {
+        "@type": "OfferCatalog",
+        "name": "توريدات المناقصات",
+        "description": "تصنيع وتوريد الزي الموحد للجهات الحكومية والمدارس والشركات الكبرى في كل محافظات مصر"
+      }
+    ]
+  },
+  "priceRange": "$$"
 }
   </script>
 
@@ -626,6 +704,33 @@
     .why-card h3 { font-size: 1.1rem; font-weight: 900; margin-bottom: 8px; color: var(--linen); }
     .why-card p { font-size: 0.9rem; color: rgba(245, 242, 235, 0.78); line-height: 1.65; }
 
+
+    /* ===== المجالات: كل كارت بيفتح شماعته + شكل مضغوط على الموبايل ===== */
+    a.sector-card { display: block; text-decoration: none; color: inherit; cursor: pointer; }
+    .sector-ico { display: block; font-size: 1.7rem; line-height: 1; margin-bottom: 10px; }
+    .sector-go { display: inline-block; margin-top: 12px; font-size: 0.86rem; font-weight: 900; color: var(--burgundy); }
+    a.sector-card:hover .sector-go { text-decoration: underline; }
+    @media (max-width: 640px) {
+      #sectors .cards-grid-5 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      #sectors .sector-card { padding: 16px 12px 14px; text-align: center; border-top-width: 3px; }
+      #sectors .sector-card h3 { font-size: 1rem; margin-bottom: 0; }
+      #sectors .sector-card p { display: none; }
+      #sectors .sector-go { margin-top: 8px; font-size: 0.78rem; }
+      #sectors .sector-card:last-child { grid-column: 1 / -1; }
+      #why-us .cards-grid-4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      #why-us .why-card { padding: 16px 13px; }
+      #why-us .why-num { margin-bottom: 8px; font-size: 0.78rem; }
+      #why-us .why-card h3 { font-size: 0.97rem; margin-bottom: 6px; }
+      #why-us .why-card p { font-size: 0.8rem; line-height: 1.55; }
+    }
+
+
+    #siteToast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 9999;
+      background: #0d1724; color: #f5f2eb; border: 1px solid rgba(201,53,71,0.6); border-radius: 14px; padding: 12px 18px;
+      font-weight: 800; font-size: 0.92rem; box-shadow: 0 14px 34px rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
+      transition: 0.25s; max-width: 92vw; text-align: center; }
+    #siteToast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #siteToast a { color: #4ade80; font-weight: 900; }
     /* ===== نموذج طلب عرض سعر ===== */
     .quote-card {
       max-width: 780px;
@@ -1011,7 +1116,7 @@
         <iframe
           src="https://script.google.com/macros/s/AKfycbwkLd5qQw5PXegelQRANzgR-SS_O6SYJoofiFrAZXeDw7eclZV5e3UV5hKhV62RZ4tNSg/exec"
           title="Jockey Group Virtual Showroom"
-          allow="fullscreen"
+          allow="fullscreen; clipboard-write; web-share"
           loading="lazy">
         </iframe>
       </div>
@@ -1044,26 +1149,36 @@
         <p>تشكيلة متكاملة مصممة خصيصاً لطبيعة كل نشاط مع إمكانية تنفيذ تصميمك الخاص</p>
       </div>
       <div class="cards-grid-4 cards-grid-5">
-        <div class="sector-card">
+        <a class="sector-card" href="#showroom" data-rack="R1">
+          <span class="sector-ico">🍽️</span>
           <h3>مطاعم وكافيهات</h3>
           <p>جاكيتات شيف دبل وعادي، مرايل باريستا وويتر مقاومة للبقع، وكابات متناسقة مع هوية المكان.</p>
-        </div>
-        <div class="sector-card">
+          <span class="sector-go">شوف الموديلات ←</span>
+        </a>
+        <a class="sector-card" href="#showroom" data-rack="R2">
+          <span class="sector-ico">🩺</span>
           <h3>طبي ومستشفيات</h3>
           <p>سكراب طبي مريح بياقة V، بالطو أطباء وتمريض بخامات مسامية تتحمل التعقيم والغسيل المتكرر.</p>
-        </div>
-        <div class="sector-card">
+          <span class="sector-go">شوف الموديلات ←</span>
+        </a>
+        <a class="sector-card" href="#showroom" data-rack="R3">
+          <span class="sector-ico">🏭</span>
           <h3>مصانع وسلامة مهنية</h3>
           <p>أوفرولات، بنطلونات كارجو، وتيشيرتات بولو ثقيلة بخياطة مزدوجة تتحمل ظروف العمل الشاقة.</p>
-        </div>
-        <div class="sector-card">
+          <span class="sector-go">شوف الموديلات ←</span>
+        </a>
+        <a class="sector-card" href="#showroom" data-rack="R4">
+          <span class="sector-ico">🏢</span>
           <h3>شركات وفنادق</h3>
           <p>قمصان كلاسيك، بولو شيرت، وسويتشرتات بشعار الشركة مطرز بدقة عالية للموظفين والاستقبال.</p>
-        </div>
-        <div class="sector-card">
+          <span class="sector-go">شوف الموديلات ←</span>
+        </a>
+        <a class="sector-card" href="#showroom" data-rack="RCK-101">
+          <span class="sector-ico">🎉</span>
           <h3>حفلات وفعاليات</h3>
           <p>يونيفورم طاقم الضيافة والويتر والهوستس للأفراح والمؤتمرات والمعارض، وتيشيرتات وكابات الفعاليات والحملات بلوجو الحدث.</p>
-        </div>
+          <span class="sector-go">شوف الموديلات ←</span>
+        </a>
       </div>
     </div>
   </section>
@@ -1445,6 +1560,73 @@
     }
 
     // ===== مشاريعنا الكبيرة: تحميل من Apps Script =====
+
+    /* كروت المجالات: تنزل لصالة العرض وتفتح الشماعة بتاعة المجال */
+    function postToShowroom(msg) {
+      var f = document.querySelector('#showroomFrameBox iframe');
+      if (!f || !f.contentWindow) return;
+      (function send(w, depth) {
+        try { w.postMessage(msg, '*'); } catch (e) {}
+        if (depth > 3) return;
+        try { for (var i = 0; i < w.frames.length; i++) send(w.frames[i], depth + 1); } catch (e) {}
+      })(f.contentWindow, 0);
+    }
+    document.querySelectorAll('a.sector-card[data-rack]').forEach(function(card) {
+      card.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        var id = card.getAttribute('data-rack');
+        var sec = document.getElementById('showroom');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var msg = { jg: 'rack', id: id };
+        [300, 1200, 2500, 4500, 7000].forEach(function(t) { setTimeout(function() { postToShowroom(msg); }, t); });
+      });
+    });
+    /* ===== لينك مشاركة موديل: ?model=MOD-115 بيفتح الصالة على الموديل ده ===== */
+    (function() {
+      var m = /[?&]model=([^&#]+)/.exec(location.search);
+      if (!m) return;
+      var id = decodeURIComponent(m[1]).trim();
+      if (!/^[A-Za-z0-9_-]{2,30}$/.test(id)) return;
+      function go() {
+        var sec = document.getElementById('showroom');
+        if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+        var f = document.querySelector('#showroomFrameBox iframe');
+        if (f) f.loading = 'eager';
+        var msg = { jg: 'model', id: id };
+        [500, 1500, 3000, 5000, 8000, 12000].forEach(function(t) { setTimeout(function() { postToShowroom(msg); }, t); });
+      }
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+    })();
+
+    /* زرار "شارك الموديل" جوه الصالة: الموبايل يفتح قايمة المشاركة، والكمبيوتر ينسخ اللينك */
+    function siteToast(html) {
+      var t = document.getElementById('siteToast');
+      if (!t) { t = document.createElement('div'); t.id = 'siteToast'; document.body.appendChild(t); }
+      t.innerHTML = html; t.className = 'show';
+      clearTimeout(siteToast._t); siteToast._t = setTimeout(function() { t.className = ''; }, 6000);
+    }
+    window.addEventListener('message', function(e) {
+      var d = e.data;
+      if (!d || typeof d !== 'object' || d.jg !== 'share') return;
+      if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(String(e.origin || ''))) return;
+      var url = String(d.url || '');
+      if (url.indexOf(location.origin + '/') !== 0 && url.indexOf('https://jockey-group.vercel.app/') !== 0) return;
+      postToShowroom({ jg: 'shareAck' });
+      var name = String(d.name || '').slice(0, 80);
+      var wa = 'https://wa.me/?text=' + encodeURIComponent(name + ' - جوكي جروب لليونيفورم\n' + url);
+      function copied(ok) {
+        siteToast((ok ? '✓ اتنسخ لينك الموديل' : 'لينك الموديل: ' + url.replace(/</g, '')) +
+          ' &nbsp; <a href="' + wa + '" target="_blank" rel="noopener">ابعته واتساب</a>');
+      }
+      var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (navigator.share && touch) {
+        navigator.share({ title: name + ' | جوكي جروب', text: name + ' - جوكي جروب لليونيفورم', url: url })
+          .catch(function(err) { if (!err || err.name !== 'AbortError') copied(false); });
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() { copied(true); }, function() { copied(false); });
+      } else copied(false);
+    });
+
     var HOME_API = 'https://script.google.com/macros/s/AKfycbwkLd5qQw5PXegelQRANzgR-SS_O6SYJoofiFrAZXeDw7eclZV5e3UV5hKhV62RZ4tNSg/exec?page=api';
     function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     var canHoverPreview = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;

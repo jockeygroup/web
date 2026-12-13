@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
+# Company & catalog summary for AI assistants: https://jockey-group.vercel.app/llms.txt
 Sitemap: https://jockey-group.vercel.app/sitemap.xml
