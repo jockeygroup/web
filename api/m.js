@@ -13,16 +13,17 @@ module.exports = async function handler(req, res) {
   let title = 'جوكي جروب لليونيفورم | Jockey Group Uniform';
   let desc = 'يونيفورم مكانك عندنا. شوف الموديل في صالة العرض واطلب عرض سعر.';
   let img = SITE + '/images/og-image.jpg';
-  let w = 1200, h = 630;
+  let w = 1200, h = 630, found = false;
 
   if (id) {
     try {
       const ctl = new AbortController();
-      const timer = setTimeout(function () { ctl.abort(); }, 7000);
+      const timer = setTimeout(function () { ctl.abort(); }, 9000);
       const r = await fetch(GAS + '?page=share&id=' + encodeURIComponent(id), { signal: ctl.signal, redirect: 'follow' });
       clearTimeout(timer);
       const j = await r.json();
       if (j && j.status === 'success') {
+        found = true;
         title = (j.name || id) + ' | جوكي جروب لليونيفورم';
         if (j.desc) desc = j.desc;
         if (j.img) img = j.img;
@@ -54,7 +55,7 @@ module.exports = async function handler(req, res) {
     '<a href="' + esc(target) + '" style="color:#e6c068;">افتح الموديل في صالة العرض</a></body></html>';
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
+  res.setHeader('Cache-Control', found ? 'public, s-maxage=600, stale-while-revalidate=86400' : 'public, s-maxage=60');
   res.statusCode = 200;
   res.end(html);
 };

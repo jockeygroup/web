@@ -15,14 +15,17 @@ module.exports = async function handler(req, res) {
   let text = '';
   try {
     const ctl = new AbortController();
-    const timer = setTimeout(function () { ctl.abort(); }, 8000);
+    const timer = setTimeout(function () { ctl.abort(); }, 25000);
     const r = await fetch(GAS + '?page=llms', { signal: ctl.signal, redirect: 'follow' });
     clearTimeout(timer);
     if (r.ok) text = await r.text();
   } catch (e) { text = ''; }
-  if (!text || text.indexOf('# ') !== 0) text = FALLBACK;
+  text = String(text || '').replace(/^\uFEFF/, '').trim();
+  const ok = text.indexOf('# ') === 0;
+  if (!ok) text = FALLBACK;
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  // لو جوجل اتأخر، بنعرض النسخة المختصرة دقيقة بس ونجرب تاني، مش ساعة
+  res.setHeader('Cache-Control', ok ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'public, s-maxage=60');
   res.statusCode = 200;
   res.end(text);
 };
