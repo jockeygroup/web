@@ -1686,6 +1686,14 @@
       } else copied(false);
     });
 
+    /* صالة العرض بتبدأ تحمّل بعد ما الصفحة تفتح بثانية، من غير ما تستنى الزائر يوصلها، فلما ينزل يلاقيها جاهزة */
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var f = document.querySelector('#showroomFrameBox iframe');
+        if (f && f.loading === 'lazy') f.loading = 'eager';
+      }, 1200);
+    });
+
     var HOME_API = 'https://script.google.com/macros/s/AKfycbwkLd5qQw5PXegelQRANzgR-SS_O6SYJoofiFrAZXeDw7eclZV5e3UV5hKhV62RZ4tNSg/exec?page=api';
     function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     var canHoverPreview = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
