@@ -454,6 +454,19 @@
     @media (max-width: 768px) { .shelf-items { justify-content: flex-start; } .shelf-tag { opacity: 1; font-size: 0.66rem; } }
     .all-card .sb { z-index: 2; position: absolute; top: 8px; left: 8px; background: #e0f2fe; color: #075985; font-size: 0.66rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
     .all-card .sb.summer { background: #fef9c3; color: #854d0e; }
+    /* وضع الموظفين (جوه لوحة الإدارة): اختيار موديلات للبعت */
+    .staff-pick-btn { display: none; width: 100%; margin-top: 14px; padding: 13px; border-radius: 14px; border: 2px solid #16a34a;
+      background: rgba(22,163,74,0.12); color: #bbf7d0; font-size: 1rem; font-weight: 900; font-family: inherit; cursor: pointer; }
+    .staff-pick-btn.on { background: #16a34a; color: #fff; }
+    body.staff-mode .staff-pick-btn { display: block; }
+    body.staff-mode .wa-model-btn { display: none; }
+    .all-card .pk { display: none; position: absolute; bottom: 8px; left: 8px; z-index: 3; width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(245,242,235,0.7); background: rgba(13,23,36,0.75); color: #fff; font-size: 1.05rem; font-weight: 900; cursor: pointer; line-height: 30px; }
+    .all-card .pk.on { background: #16a34a; border-color: #16a34a; }
+    body.staff-mode .all-card .pk { display: block; }
+    .all-card.picked { border-color: #16a34a; box-shadow: 0 0 0 2px #16a34a inset; }
+    .hanger-item.staff-picked::after { content: "✓"; position: absolute; top: 12%; left: 8%; z-index: 40; width: 24px; height: 24px; border-radius: 50%;
+      background: #16a34a; color: #fff; font-weight: 900; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
     .all-card .nb { z-index: 2; position: absolute; top: 8px; right: 8px; background: var(--sign-gold); color: #1a1a1a; font-size: 0.68rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
 
     /* ===== العرض العائم للموديل ===== */
@@ -703,6 +716,7 @@
           <span id="modalMoq"></span>
         </div>
       </div>
+      <button class="staff-pick-btn" id="btnStaffPick" type="button" onclick="staffToggleCurrent()">✓ ضيف للمختارات</button>
       <button class="wa-model-btn" onclick="askOnWhatsApp()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 5 5.1-1.3A9.8 9.8 0 1 0 12 2.2zm4.5 11.8c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
         اسأل على الموديل ده واتساب
@@ -849,6 +863,9 @@
   window.addEventListener("message", function(e) {
     var d = e.data;
     if (!d || typeof d !== "object") return;
+    if (d.jg === "staffPicks" && STAFF_MODE && /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com|vercel\.app)$/.test(String(e.origin || ""))) {
+      staffPicks = (Array.isArray(d.ids) ? d.ids : []).map(String).slice(0, 60); refreshStaffBtn(); refreshStaffMarks(); return;
+    }
     if (e.origin !== location.origin && !/^https:\/\/([a-z0-9-]+\.)*vercel\.app$/.test(String(e.origin || ""))) return;
     if (d.jg === "rack") goToRackId(d.id);
     else if (d.jg === "model") openModelById(d.id);
@@ -903,12 +920,18 @@
       var img = getImgUrl(m.Img_Front || m.Img_Side || m.Img_Back, 512);
       var isNew = String(m.Rack_ID || "").indexOf("NEWEST") !== -1;
       var sb = m.Off_Season === "Winter" ? '<span class="sb">شتوي</span>' : m.Off_Season === "Summer" ? '<span class="sb summer">صيفي</span>' : '';
-      return '<div class="all-card" data-i="' + i + '">' + (isNew ? '<span class="nb">جديد</span>' : '') + sb +
+      var pk = staffPicks.indexOf(m.Model_ID) !== -1;
+      return '<div class="all-card' + (pk ? ' picked' : '') + '" data-i="' + i + '">' + (isNew ? '<span class="nb">جديد</span>' : '') + sb +
+        '<button type="button" class="pk' + (pk ? ' on' : '') + '" data-pk="' + i + '" title="ضيف للمختارات">✓</button>' +
         '<div class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="' + img + '" alt=""></div>' +
         '<b>' + String(m.Model_Name || '').replace(/</g, '&lt;') + '</b><small>' + String(m.Fabric || '').replace(/</g, '&lt;') + '</small></div>';
     }).join('');
     Array.prototype.forEach.call(g.querySelectorAll('.all-card'), function(c) {
-      c.onclick = function() { openModal(list[Number(c.getAttribute('data-i'))]); };
+      c.onclick = function(ev) {
+        var m = list[Number(c.getAttribute('data-i'))];
+        if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-pk') !== null) { ev.stopPropagation(); staffToggle(m); return; }
+        openModal(m);
+      };
     });
     document.getElementById("allOv").classList.add("open");
   }
@@ -966,7 +989,8 @@
         var sideUrl = getImgUrl(model.Img_Side), frontUrl = getImgUrl(model.Img_Front);
         var hasBoth = sideUrl && frontUrl, hasAny = sideUrl || frontUrl;
         var item = document.createElement("div");
-        item.className = "hanger-item " + getGarmentTypeClass(model.Garment_Type);
+        item.className = "hanger-item " + getGarmentTypeClass(model.Garment_Type) + (staffPicks.indexOf(model.Model_ID) !== -1 ? " staff-picked" : "");
+        item.setAttribute("data-id", model.Model_ID);
         var fit = Number(model.Fit_Scale) || 100;
         if (fit !== 100) item.style.setProperty("--fit", Math.max(0.6, Math.min(1.5, fit / 100)));
         item.onclick = function() {
@@ -1000,7 +1024,7 @@
       var box = document.createElement("div"); box.className = "shelf-items";
       row.forEach(function(model) {
         var url = getImgUrl(model.Img_Front) || getImgUrl(model.Img_Side);
-        var item = document.createElement("div"); item.className = "shelf-item";
+        var item = document.createElement("div"); item.className = "shelf-item"; item.setAttribute("data-id", model.Model_ID);
         var fit = Number(model.Fit_Scale) || 100;
         if (fit !== 100) item.style.setProperty("--fit", Math.max(0.6, Math.min(1.5, fit / 100)));
         var nm = String(model.Model_Name || "").replace(/</g, "&lt;");
@@ -1105,6 +1129,29 @@
     var open = d.classList.toggle("clamped") === false;
     b.textContent = open ? "إخفاء ▴" : "اقرأ الوصف كامل ▾";
   }
+  /* ===== وضع الموظفين: الصالة جوه لوحة الإدارة، والاختيار بيروح لشريط المختارات هناك ===== */
+  var STAFF_MODE = /[?&]mode=staff\b/.test(location.search), staffPicks = [];
+  if (STAFF_MODE) document.body.classList.add("staff-mode");
+  function refreshStaffBtn() {
+    var b = document.getElementById("btnStaffPick");
+    if (!b || !currentModel) return;
+    var on = staffPicks.indexOf(currentModel.Model_ID) !== -1;
+    b.classList.toggle("on", on); b.textContent = on ? "✓ في المختارات (دوس للشيل)" : "＋ ضيف للمختارات";
+  }
+  function refreshStaffMarks() {
+    Array.prototype.forEach.call(document.querySelectorAll(".hanger-item[data-id], .shelf-item[data-id]"), function(el) {
+      el.classList.toggle("staff-picked", staffPicks.indexOf(el.getAttribute("data-id")) !== -1);
+    });
+    if (document.getElementById("allOv").classList.contains("open")) openAllModels();
+  }
+  function staffToggle(m) {
+    if (!m) return;
+    var i = staffPicks.indexOf(m.Model_ID), on = i === -1;
+    if (on) staffPicks.push(m.Model_ID); else staffPicks.splice(i, 1);
+    try { window.parent.postMessage({ jg: "staffPick", id: m.Model_ID, name: m.Model_Name, on: on }, "*"); } catch (e) {}
+    refreshStaffBtn(); refreshStaffMarks();
+  }
+  function staffToggleCurrent() { staffToggle(currentModel); }
   function openModal(model) {
     currentModel = model; resetZoom();
     document.getElementById("modalCode").textContent = model.Model_ID;
@@ -1120,7 +1167,8 @@
     document.getElementById("btnSide").disabled = !model.Img_Side;
     if (model.Img_Front) switchView("front"); else if (model.Img_Side) switchView("side"); else if (model.Img_Back) switchView("back"); else modalImg.src = "";
     document.getElementById("modelModal").classList.add("open");
-    if (typeof google !== "undefined" && google.script && google.script.run) google.script.run.apiTrackView(model.Model_ID);
+    refreshStaffBtn();
+    if (!STAFF_MODE && typeof google !== "undefined" && google.script && google.script.run) google.script.run.apiTrackView(model.Model_ID);
     document.getElementById("btnSpin").style.display = (model.Img_Front && (model.Img_Side || model.Img_Back)) ? "" : "none";
     // لفّة واحدة لوحدها بعد ما الموديل يفتح، علشان الزائر يشوف القطعة من كل ناحية
     var openedId = model.Model_ID;
