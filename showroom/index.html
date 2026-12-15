@@ -454,7 +454,7 @@
     @media (max-width: 768px) { .shelf-items { justify-content: flex-start; } .shelf-tag { opacity: 1; font-size: 0.66rem; } }
     .all-card .sb { z-index: 2; position: absolute; top: 8px; left: 8px; background: #e0f2fe; color: #075985; font-size: 0.66rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
     .all-card .sb.summer { background: #fef9c3; color: #854d0e; }
-    .all-card .nb { position: absolute; top: 8px; right: 8px; background: var(--sign-gold); color: #1a1a1a; font-size: 0.68rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
+    .all-card .nb { z-index: 2; position: absolute; top: 8px; right: 8px; background: var(--sign-gold); color: #1a1a1a; font-size: 0.68rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
 
     /* ===== العرض العائم للموديل ===== */
     .showcase-overlay {
@@ -777,7 +777,8 @@
   function getImgUrl(url, w) {
     if (!url) return "";
     var m = String(url).match(/[-\w]{25,}/);
-    return m ? "https://lh3.googleusercontent.com/d/" + m[0] + "=w" + (w || IMG_W) : url;
+    // أقل من 512 جوجل بيرجّع الصورة بخلفية سودا (من غير شفافية)، فأقل مقاس 512 — وبصيغة webp الأخف
+    return m ? "https://lh3.googleusercontent.com/d/" + m[0] + "=w" + Math.max(512, w || IMG_W) + "-rw" : url;
   }
   function getGarmentTypeClass(t) {
     var v = String(t || "Top").trim().toLowerCase();
@@ -899,7 +900,7 @@
     document.getElementById("allCount").textContent = "(" + list.length + ")";
     var g = document.getElementById("allGrid");
     g.innerHTML = list.map(function(m, i) {
-      var img = getImgUrl(m.Img_Front || m.Img_Side || m.Img_Back, 400);
+      var img = getImgUrl(m.Img_Front || m.Img_Side || m.Img_Back, 512);
       var isNew = String(m.Rack_ID || "").indexOf("NEWEST") !== -1;
       var sb = m.Off_Season === "Winter" ? '<span class="sb">شتوي</span>' : m.Off_Season === "Summer" ? '<span class="sb summer">صيفي</span>' : '';
       return '<div class="all-card" data-i="' + i + '">' + (isNew ? '<span class="nb">جديد</span>' : '') + sb +

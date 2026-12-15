@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تحديد الموقع | جوكي جروب</title>
+<link rel="icon" href="/favicon-32x32.png">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1724; color: #f5f2eb; font-family: Tahoma, Arial, sans-serif; text-align: center; }
+  .box { max-width: 360px; padding: 28px 22px; }
+  h1 { font-size: 1.25rem; margin: 0 0 10px; color: #e6c068; }
+  p { line-height: 1.8; color: #cbd5e1; }
+  .big { font-size: 3rem; }
+  button { background: #16a34a; color: #fff; border: 0; border-radius: 12px; padding: 12px 22px; font-size: 1rem; font-weight: 800; font-family: inherit; cursor: pointer; margin-top: 10px; }
+  .err { color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="big" id="ic">📍</div>
+  <h1 id="t">تحديد موقعك لدخول لوحة جوكي جروب</h1>
+  <p id="m">لما المتصفح يسألك، اضغط <b>سماح / Allow</b>.</p>
+  <button id="b" onclick="go()" style="display:none;">حاول تاني</button>
+</div>
+<script>
+  var n = (/[?&]n=([a-f0-9]{24,64})/.exec(location.search) || [])[1] || '';
+  function say(ic, t, m, retry) {
+    document.getElementById('ic').textContent = ic;
+    document.getElementById('t').textContent = t;
+    document.getElementById('m').innerHTML = m;
+    document.getElementById('b').style.display = retry ? 'inline-block' : 'none';
+  }
+  function go() {
+    if (!n) { say('⚠️', 'اللينك ناقص', 'افتح الصفحة دي من زرار "تحديد موقعي" في لوحة الأدمن.', false); return; }
+    if (!navigator.geolocation) { say('⚠️', 'المتصفح مش بيدعم الموقع', 'جرّب من Chrome.', false); return; }
+    say('📍', 'جاري تحديد موقعك…', 'لما المتصفح يسألك، اضغط <b>سماح / Allow</b>.', false);
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var loc = p.coords.latitude + ',' + p.coords.longitude + ',' + Math.round(p.coords.accuracy || 0);
+      try { if (window.opener) window.opener.postMessage({ jg: 'loc', loc: loc }, '*'); } catch (e) {}
+      fetch('/api/loc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nonce: n, loc: loc }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.status === 'success') {
+            say('✅', 'تم تحديد موقعك', 'ارجع لصفحة الأدمن، الدخول هيكمل لوحده.<br><small>الصفحة دي هتقفل دلوقتي.</small>', false);
+            setTimeout(function () { try { window.close(); } catch (e) {} }, 1500);
+          } else say('⚠️', 'حصلت مشكلة', 'حاول تاني بعد ثواني.', true);
+        })
+        .catch(function () { say('⚠️', 'مفيش إنترنت؟', 'اتأكد من النت وحاول تاني.', true); });
+    }, function (e) {
+      if (e && e.code === 1) say('🚫', 'إذن الموقع مقفول', 'افتح القفل 🔒 جنب العنوان فوق ← Location / الموقع ← <b>سماح</b>، وبعدين دوس "حاول تاني".<br>وعلى اللابتوب: اتأكد إن الـ Location شغال في إعدادات Windows.', true);
+      else say('⚠️', 'مش قادرين نحدد الموقع', 'اتأكد إن الـ GPS / Location شغال وحاول تاني.', true);
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  go();
+</script>
+</body>
+</html>
