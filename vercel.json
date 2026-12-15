@@ -1,6 +1,16 @@
 {
   "rewrites": [
-    { "source": "/m/:id", "destination": "/api/m?id=:id" },
-    { "source": "/llms.txt", "destination": "/api/llms" }
+    {
+      "source": "/m/:id",
+      "destination": "/api/m?id=:id"
+    },
+    {
+      "source": "/p/:ids",
+      "destination": "/api/p?ids=:ids"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/api/llms"
+    }
   ]
 }

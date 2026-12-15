@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="icon" href="/favicon-32x32.png">
+<meta name="robots" content="noindex">
+<script>
+/* الصالة جوه موقع jockey-group.vercel.app: بدل ما تكلّم جوجل مباشرة، بتاخد البيانات من الموقع نفسه (/api/...)
+   وجوجل والشيت فاضلين زي ما هم. لو الموقع ماعرفش يجيب الكتالوج، بيرجع للصالة القديمة على جوجل لوحده. */
+(function () {
+  var GAS = "https://script.google.com/macros/s/AKfycbwkLd5qQw5PXegelQRANzgR-SS_O6SYJoofiFrAZXeDw7eclZV5e3UV5hKhV62RZ4tNSg/exec";
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  var catP = getJSON("/api/catalog");           // بيبدأ يحمّل فوراً
+  catP.catch(function () {});
+  function fallbackToGoogle() {
+    try { location.replace(GAS + (location.search || "")); } catch (e) {}
+  }
+  function call(name, args) {
+    if (name === "apiGetPublicCatalog") {
+      var p = catP || getJSON("/api/catalog"); catP = null;
+      return p.then(function (d) { if (!d || d.status !== "success") throw new Error("bad"); return d; })
+        .catch(function (e) { fallbackToGoogle(); throw e; });
+    }
+    if (name === "apiClientLogin") {
+      return fetch("/api/client", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId: args[0], phone: args[1] }) })
+        .then(function (r) { return r.json(); });
+    }
+    if (name === "apiGetSharedModel") return getJSON("/api/model?id=" + encodeURIComponent(args[0] || ""));
+    if (name === "apiTrackView") {
+      try { fetch("/api/view?id=" + encodeURIComponent(args[0] || ""), { keepalive: true }); } catch (e) {}
+      return Promise.resolve({ status: "success" });
+    }
+    return Promise.reject(new Error("unsupported"));
+  }
+  var NAMES = ["apiGetPublicCatalog", "apiClientLogin", "apiGetSharedModel", "apiTrackView"];
+  function runner(ok, fail) {
+    var o = {
+      withSuccessHandler: function (h) { return runner(h, fail); },
+      withFailureHandler: function (h) { return runner(ok, h); }
+    };
+    NAMES.forEach(function (n) {
+      o[n] = function () {
+        var a = Array.prototype.slice.call(arguments);
+        call(n, a).then(function (r) { if (ok) ok(r); }, function (e) { if (fail) fail(e instanceof Error ? e : new Error(String(e))); });
+      };
+    });
+    return o;
+  }
+  function params() {
+    var p = {};
+    try { new URLSearchParams(location.search).forEach(function (v, k) { p[k] = v; }); } catch (e) {}
+    return p;
+  }
+  window.google = { script: { run: runner(null, null), url: { getLocation: function (cb) { cb({ parameter: params(), hash: location.hash }); } } } };
+  document.addEventListener("DOMContentLoaded", function () {
+    var c = params().client, el = document.getElementById("loginClientId");
+    if (c && el && !el.value) el.value = String(c).slice(0, 30);
+  });
+})();
+
+</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jockey Group | Showroom</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --linen: #F5F2EB;
+      --navy: #162436;
+      --navy-deep: #0D1724;
+      --burgundy: #9B1D2C;
+      --burgundy-hover: #7A1420;
+      --burgundy-glow: #C93547;
+      --sign-gold: #F5DDA9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      color: var(--linen);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ===== دخلة الصالة المطفية + إضاءة الكشاف العلوية ===== */
+    .intro-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      background: radial-gradient(circle at 50% 45%, #162030 0%, #0A101B 75%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      overflow: hidden; cursor: pointer;
+      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.05s ease;
+    }
+    .intro-overlay.lights-on {
+      background: radial-gradient(circle at 50% 22%, rgba(201, 53, 71, 0.14) 0%, rgba(13, 23, 36, 0.35) 65%);
+    }
+    .intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .intro-content {
+      position: relative; z-index: 5; text-align: center; padding: 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+    .intro-overlay.lights-on .intro-content { transform: scale(1.06) translateY(-14px); opacity: 0; }
+
+    .intro-logo {
+      direction: ltr; font-size: clamp(1.9rem, 4.8vw, 3.4rem); font-weight: 900; letter-spacing: 3px;
+      color: var(--linen); text-shadow: 0 4px 24px rgba(0,0,0,0.85);
+    }
+    .intro-logo span { color: var(--burgundy-glow); }
+    .intro-line {
+      width: min(240px, 60vw); height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--burgundy-glow), transparent);
+    }
+    .intro-slogan {
+      font-size: clamp(1.1rem, 2.4vw, 1.75rem); font-weight: 900; color: var(--sign-gold);
+      text-shadow: 0 2px 14px rgba(0,0,0,0.9);
+    }
+    .intro-skip {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      font-size: 0.76rem; font-weight: 700; color: rgba(245, 242, 235, 0.52); z-index: 6;
+    }
+
+    /* ===== زر دخول العملاء العلوي ===== */
+    .client-portal-bar {
+      position: fixed; top: 14px; right: 14px; z-index: 90;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .portal-btn {
+      background: rgba(155, 29, 44, 0.9); backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(245, 221, 169, 0.45); color: #fff;
+      padding: 6px 15px; border-radius: 50px; font-weight: 900; font-size: 0.8rem;
+      cursor: pointer; transition: 0.22s; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .portal-btn:hover { background: var(--burgundy-hover); border-color: var(--sign-gold); }
+    .portal-btn.secondary {
+      background: rgba(22, 36, 54, 0.86); border-color: rgba(245, 242, 235, 0.35); color: var(--linen);
+    }
+
+    /* ===== مسرح الصالة المندمج بدون خلفية أوضة أو عواميد ===== */
+    .showroom-viewport {
+      position: relative; width: 100vw; height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      perspective: 1350px; overflow: hidden;
+      background: transparent;
+    }
+
+    /* سبوتين إضاءة: واحد على التلت الأول وواحد على التلت التاني */
+    .ambient-spotlight {
+      position: fixed; top: -6%; left: 0; width: 100vw; height: 80vh;
+      background:
+        radial-gradient(ellipse 20% 60% at 33.3% 6%, rgba(245, 221, 169, 0.11) 0%, transparent 72%),
+        radial-gradient(ellipse 20% 60% at 66.6% 6%, rgba(245, 221, 169, 0.11) 0%, transparent 72%);
+      pointer-events: none; z-index: 1;
+    }
+
+    .crane-stage {
+      position: relative; width: 100%; height: 100%; z-index: 3;
+      display: flex; justify-content: center; align-items: center;
+      transform-style: preserve-3d; transform-origin: 50% 35%;
+      transform: rotateX(-16deg) translateY(-4%) scale(1.12);
+      filter: brightness(0.45);
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1), filter 1.15s ease;
+    }
+    .crane-stage.illuminated { transform: rotateX(0deg) translateY(0%) scale(1); filter: brightness(1); }
+
+    .camera-dolly, .camera-rig {
+      position: relative; width: 100%; height: 100%;
+      display: flex; justify-content: center; align-items: center; transform-style: preserve-3d;
+    }
+    @keyframes dollyBreath { 0% { transform: translateZ(0px); } 42% { transform: translateZ(-65px); } 100% { transform: translateZ(0px); } }
+    .camera-dolly.breathing { animation: dollyBreath 840ms cubic-bezier(0.25, 0.9, 0.3, 1) forwards; }
+    .camera-rig.turning { transition: transform 840ms cubic-bezier(0.25, 0.9, 0.3, 1); }
+
+    .wall-panel {
+      position: absolute; width: 100vw; height: 100vh;
+      flex-shrink: 0; backface-visibility: hidden; overflow: hidden;
+      background: transparent;
+    }
+
+    .wall-shade {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 780ms ease;
+      background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(10, 16, 27, 0.55) 100%);
+    }
+
+    /* ===== اليافطة الأنيقة فوق الماسورة ===== */
+    .sign-text-box {
+      position: absolute; top: 15.5%; left: 50%; transform: translate(-50%, -50%);
+      min-width: min(260px, 72vw); max-width: min(460px, 86vw);
+      padding: 8px 26px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(28, 42, 62, 0.88) 0%, rgba(15, 24, 38, 0.92) 100%);
+      border: 1.5px solid rgba(201, 53, 71, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(245, 221, 169, 0.25);
+      display: flex; justify-content: center; align-items: center; text-align: center;
+      z-index: 8; pointer-events: none;
+      transition: transform 840ms cubic-bezier(0.25, 0.9, 0.3, 1);
+    }
+    .sign-title {
+      font-size: clamp(1.05rem, 2vw, 1.95rem); font-weight: 900; color: var(--sign-gold);
+      letter-spacing: 0.4px; line-height: 1.25; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    @media (max-width: 768px) {
+      .sign-text-box { top: 14.5%; padding: 6px 18px; }
+      .sign-title { font-size: clamp(1rem, 4.4vw, 1.45rem); }
+    }
+
+    /* ===== الماسورة النحاسية الأنيقة ===== */
+    .brass-rail-bar {
+      position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%);
+      width: min(88%, 95vw); height: 8px; border-radius: 99px;
+      background: linear-gradient(90deg, #6B4E16 0%, #C88B28 18%, #F5DDA9 50%, #C88B28 82%, #6B4E16 100%);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), 0 0 14px rgba(245, 221, 169, 0.22);
+      z-index: 6; pointer-events: none;
+    }
+    .brass-rail-bar::before, .brass-rail-bar::after {
+      content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFF7D6, #C88B28 65%, #5C4110);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+    }
+    .brass-rail-bar::before { left: -5px; }
+    .brass-rail-bar::after  { right: -5px; }
+
+    /* مسار الموديلات المعلقة */
+    .garments-rail-zone {
+      position: absolute; top: 32%; left: 50%; transform: translateX(-50%);
+      width: min(88%, 95vw); height: 61%; z-index: 10;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: clamp(14px, 1.8vw, 30px); overflow-x: auto; overflow-y: visible;
+      padding: 0 42px 26px; scrollbar-width: none;
+      transition: transform 840ms cubic-bezier(0.25, 0.9, 0.3, 1);
+    }
+    .garments-rail-zone::-webkit-scrollbar { display: none; }
+    @media (max-width: 768px) { .garments-rail-zone { justify-content: flex-start; padding-inline: 36px; } }
+
+    .hanger-item {
+      position: relative; width: clamp(92px, 8.4vw, 128px); height: 100%;
+      flex-shrink: 0; cursor: pointer; perspective: 950px; transform-origin: 50% 3%;
+      transition: width 0.46s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s ease;
+    }
+    .hanger-item:hover, .hanger-item.expanded { width: clamp(225px, 21.5vw, 305px); z-index: 30; }
+
+    /* عرض أوسع للبنطلون والأوفرول وهو معلّق ولما يتفرد (+10% إضافية) */
+    .hanger-item.type-pants { width: clamp(119px, 10.8vw, 163px); }
+    .hanger-item.type-pants:hover, .hanger-item.type-pants.expanded {
+      width: clamp(302px, 28.6vw, 412px); z-index: 30;
+    }
+
+    /* تلتين: مريلة طويلة / بالطو / جاكيت طويل (من الرقبة للركبة) */
+    .hanger-item.type-long { width: clamp(112px, 10.2vw, 154px); }
+    .hanger-item.type-long:hover, .hanger-item.type-long.expanded {
+      width: clamp(280px, 26.5vw, 380px); z-index: 30;
+    }
+
+    .hanger-item.type-coverall { width: clamp(143px, 13.2vw, 198px); }
+    .hanger-item.type-coverall:hover, .hanger-item.type-coverall.expanded {
+      width: clamp(335px, 32vw, 462px); z-index: 30;
+    }
+
+    @media (orientation: portrait) {
+      .garments-rail-zone { justify-content: safe center; padding-inline: 36px; }
+      .hanger-item { width: clamp(104px, 13.5vh, 175px); }
+      .hanger-item:hover, .hanger-item.expanded { width: clamp(235px, 32vh, 360px); }
+
+      .hanger-item.type-pants { width: clamp(138px, 17.6vh, 231px); }
+      .hanger-item.type-pants:hover, .hanger-item.type-pants.expanded { width: clamp(314px, 41.8vh, 473px); }
+
+      .hanger-item.type-long { width: clamp(130px, 16.6vh, 218px); }
+      .hanger-item.type-long:hover, .hanger-item.type-long.expanded { width: clamp(296px, 39.5vh, 446px); }
+
+      .hanger-item.type-coverall { width: clamp(154px, 19.8vh, 258px); }
+      .hanger-item.type-coverall:hover, .hanger-item.type-coverall.expanded { width: clamp(341px, 46.2vh, 517px); }
+    }
+
+    .hanger-head-wrap {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; height: 12.5%; display: flex; justify-content: center; align-items: flex-start;
+      pointer-events: none; z-index: 2; transform-style: preserve-3d;
+    }
+    .hanger-svg {
+      position: absolute; top: 0; height: 100%; width: auto;
+      transform-origin: 50% 18%; backface-visibility: hidden;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55));
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hanger-item:hover .hanger-svg, .hanger-item.expanded .hanger-svg { transform: rotateY(12deg); }
+
+    .garment-imgs {
+      position: absolute; top: 7.6%; left: 50%; transform: translateX(-50%);
+      width: 100%; height: 86%; display: flex; justify-content: center; align-items: flex-start;
+      z-index: 4; transform-style: preserve-3d;
+    }
+    .garment-imgs img {
+      position: absolute; top: 0; object-fit: contain; object-position: top center;
+      transform-origin: 50% 5%; backface-visibility: hidden; will-change: transform, opacity;
+    }
+
+    /* الطول الافتراضي للقطعة العلوية (تيشيرت / قميص / جاكيت) */
+    .img-side {
+      height: calc(58% * var(--fit, 1)); width: auto; max-width: none; opacity: 1;
+      transform: rotateY(0deg) scale(1);
+      /* حافة نور خفيفة عشان القطع الغامقة تبان على الكحلي */
+      filter: drop-shadow(0 0 1px rgba(245,242,235,0.28)) drop-shadow(0 0 10px rgba(245,221,169,0.12)) drop-shadow(5px 12px 14px rgba(0,0,0,0.52));
+      transition: opacity 0.26s ease 0.05s, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .img-front {
+      height: calc(60% * var(--fit, 1)); width: auto; max-width: 100%; opacity: 0;
+      transform: rotateY(-66deg) scale(0.96); filter: drop-shadow(0 14px 16px rgba(0,0,0,0.48));
+      transition: opacity 0.2s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    /* أطوال أكبر بوضوح (+10% إضافية) للبنطلون والأوفرول على الشماعة */
+    .hanger-item.type-pants .img-side   { height: calc(88% * var(--fit, 1)); }
+    .hanger-item.type-pants .img-front  { height: calc(90% * var(--fit, 1)); }
+    .hanger-item.type-long .img-side    { height: calc(84% * var(--fit, 1)); }
+    .hanger-item.type-long .img-front   { height: calc(86% * var(--fit, 1)); }
+    .hanger-item.type-coverall .img-side  { height: calc(105% * var(--fit, 1)); }
+    .hanger-item.type-coverall .img-front { height: calc(108% * var(--fit, 1)); }
+
+    .hanger-item:hover .img-side, .hanger-item.expanded .img-side { opacity: 0; transform: rotateY(66deg) scale(0.96); }
+    .hanger-item:hover .img-front, .hanger-item.expanded .img-front { opacity: 1; transform: rotateY(0deg) scale(1); filter: drop-shadow(0 0 1px rgba(245,242,235,0.3)) drop-shadow(0 0 12px rgba(245,221,169,0.14)) drop-shadow(0 22px 24px rgba(0,0,0,0.62)); }
+
+    /* القطعة تتهز شوية على الشماعة لما الماوس يعدي عليها */
+    @keyframes garmentSway {
+      0%   { transform: translateX(-50%) rotate(0deg); }
+      28%  { transform: translateX(-50%) rotate(2.2deg); }
+      58%  { transform: translateX(-50%) rotate(-1.4deg); }
+      84%  { transform: translateX(-50%) rotate(0.6deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+    .garment-imgs { transform-origin: 50% 0%; }
+    .hanger-item:hover .garment-imgs, .hanger-item.expanded .garment-imgs { animation: garmentSway 1.15s cubic-bezier(0.3, 0.6, 0.4, 1); }
+    /* شارة "جديد" على شماعة أحدث الموديلات */
+    .new-badge {
+      position: absolute; top: 9%; right: 4%; z-index: 36; pointer-events: none;
+      background: linear-gradient(135deg, #F5DDA9, #C88B28); color: #1a1206; font-weight: 900; font-size: 0.68rem;
+      padding: 2px 9px; border-radius: 50px; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    @media (prefers-reduced-motion: reduce) { .hanger-item:hover .garment-imgs { animation: none; } }
+    .garment-imgs.front-only .img-front { opacity: 0.96; max-width: none; transform: rotateY(54deg) scale(0.96); }
+    .hanger-item:hover .garment-imgs.front-only .img-front,
+    .hanger-item.expanded .garment-imgs.front-only .img-front { opacity: 1; max-width: 100%; transform: rotateY(0deg) scale(1); }
+
+    .no-img-box {
+      width: 84px; height: 190px; margin-top: 12px; background: rgba(22,36,54,0.78);
+      border: 1px dashed var(--burgundy-glow); border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; text-align: center; padding: 8px; font-size: 0.78rem; color: var(--linen);
+    }
+
+    .item-tag {
+      position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%) translateY(8px);
+      opacity: 0; transition: 0.28s ease; background: var(--linen); border: 1.5px solid var(--burgundy);
+      padding: 4px 14px; border-radius: 10px; text-align: center; white-space: nowrap;
+      pointer-events: none; z-index: 35; box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+    }
+    .hanger-item:hover .item-tag, .hanger-item.expanded .item-tag { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .item-tag h4 { font-size: 0.84rem; color: var(--navy); font-weight: 900; }
+    .item-tag small { color: var(--burgundy); font-size: 0.7rem; font-weight: 700; }
+
+    .nav-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px;
+      border-radius: 50%; background: rgba(22,36,54,0.78); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(201,53,71,0.78); color: var(--linen); font-size: 1.35rem; font-weight: 900;
+      cursor: pointer; z-index: 60; display: flex; justify-content: center; align-items: center;
+      transition: 0.25s; box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+    }
+    .nav-arrow:hover { background: var(--burgundy); border-color: var(--burgundy-glow); color: #fff; transform: translateY(-50%) scale(1.08); }
+    .arrow-right { right: 16px; }
+    .arrow-left { left: 16px; }
+    @media (max-width: 768px) {
+      .nav-arrow { width: 40px; height: 40px; font-size: 1.1rem; }
+      .arrow-right { right: 8px; } .arrow-left { left: 8px; }
+    }
+
+    .walls-bar {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      padding: 6px 10px; background: rgba(22,36,54,0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(201,53,71,0.45); border-radius: 50px;
+      display: flex; gap: 6px; z-index: 60; max-width: 94vw; overflow-x: auto; scrollbar-width: none;
+    }
+    .walls-bar::-webkit-scrollbar { display: none; }
+    .wall-dot {
+      padding: 5px 15px; border-radius: 50px; color: var(--linen); opacity: 0.8;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.25s;
+    }
+    .wall-dot.active { background: var(--burgundy); color: #fff; opacity: 1; font-weight: 900; }
+
+
+    /* ===== كل الموديلات (شبكة صغيرة) ===== */
+    .all-btn { position: fixed; top: 14px; left: 14px; z-index: 90; }
+    .all-ov { position: fixed; inset: 0; z-index: 200; background: rgba(9,16,27,0.97); display: none; flex-direction: column; }
+    .all-ov.open { display: flex; }
+    .all-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 8px; }
+    .all-head h3 { margin: 0; color: var(--linen); font-size: 1.15rem; font-weight: 900; }
+    .all-head h3 span { color: var(--sign-gold); font-size: 0.85rem; font-weight: 700; }
+    .all-close { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(201,53,71,0.6); background: rgba(22,36,54,0.9);
+      color: #fff; font-size: 1.1rem; cursor: pointer; }
+    .all-filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 12px; scrollbar-width: none; }
+    .all-filters::-webkit-scrollbar { display: none; }
+    .all-filters button { flex: none; border: 1px solid rgba(245,242,235,0.25); background: rgba(22,36,54,0.8); color: var(--linen);
+      border-radius: 50px; padding: 6px 14px; font-weight: 800; font-size: 0.8rem; font-family: inherit; cursor: pointer; }
+    .all-filters button.on { background: var(--burgundy); border-color: var(--burgundy-glow); color: #fff; }
+    .all-grid { flex: 1; overflow-y: auto; padding: 4px 16px 24px; display: grid; gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; }
+    @media (max-width: 520px) { .all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 12px 24px; } }
+    .all-card { position: relative; background: radial-gradient(ellipse 80% 70% at 50% 35%, #1d2d46, #111b2b 80%); border: 1px solid rgba(245,221,169,0.12);
+      border-radius: 14px; padding: 10px 8px 10px; cursor: pointer; text-align: center; transition: transform 0.15s, border-color 0.15s; }
+    .all-card:hover { transform: translateY(-3px); border-color: rgba(245,221,169,0.4); }
+    .all-card .ph { height: 150px; display: flex; align-items: center; justify-content: center; }
+    .all-card img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.55)); }
+    .all-card b { display: block; margin-top: 8px; color: var(--linen); font-size: 0.86rem; line-height: 1.35; }
+    .all-card small { display: block; color: #a9b3c1; font-size: 0.72rem; margin-top: 2px; }
+
+    /* ===== شماعة الإكسسوارات: رفّين ===== */
+    .wall-panel.shelf-mode .brass-rail-bar { display: none; }
+    .wall-panel.shelf-mode .garments-rail-zone {
+      top: 23%; height: 64%; display: flex; flex-direction: column; justify-content: space-around;
+      align-items: stretch; overflow: visible; padding: 0; gap: 0;
+    }
+    .shelf-row { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+    .shelf-row::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 4px; height: 45%; pointer-events: none;
+      background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(245,221,169,0.22), transparent 70%); }
+    .shelf-items { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end;
+      gap: clamp(16px, 3vw, 46px); overflow-x: auto; overflow-y: visible; scrollbar-width: none; padding: 26px 34px 0; position: relative; z-index: 2; }
+    .shelf-items::-webkit-scrollbar { display: none; }
+    .shelf-plank { position: relative; height: 8px; border-radius: 99px; z-index: 3; margin: 0 1%;
+      background: linear-gradient(90deg, #6B4E16 0%, #C88B28 18%, #F5DDA9 50%, #C88B28 82%, #6B4E16 100%);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.55), 0 0 14px rgba(245,221,169,0.22); }
+    .shelf-plank::before, .shelf-plank::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFF7D6, #C88B28 65%, #5C4110); box-shadow: 0 3px 8px rgba(0,0,0,0.6); }
+    .shelf-plank::before { left: -5px; } .shelf-plank::after { right: -5px; }
+    .shelf-plank i { position: absolute; top: 6px; width: 4px; height: 24px; border-radius: 2px; background: linear-gradient(#C88B28, #6B4E16); }
+    .shelf-plank i::after { content: ""; position: absolute; bottom: 0; left: -8px; width: 20px; height: 4px; border-radius: 2px; background: #8a6420; }
+    .shelf-plank i.l { left: 12%; } .shelf-plank i.r { right: 12%; }
+    .shelf-item { position: relative; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
+      transition: transform 0.3s ease; margin-bottom: -2px; }
+    .shelf-item:hover { transform: translateY(-6px) scale(1.05); }
+    .shelf-item img { display: block; width: auto; height: auto; object-fit: contain;
+      max-height: calc(min(22vh, 210px) * var(--fit, 1)); max-width: calc(clamp(96px, 13vw, 175px) * var(--fit, 1));
+      filter: drop-shadow(0 12px 10px rgba(0,0,0,0.5)); }
+    .shelf-item .no-img-box { position: static; }
+    .shelf-item.solo { align-self: flex-end; flex-direction: column; align-items: center; margin-bottom: 8%; }
+    .shelf-item.solo img { max-height: calc(min(20vh, 190px) * var(--fit, 1)); }
+    .shelf-item.solo .mini-plank { display: block; width: 120%; height: 7px; border-radius: 99px; margin-top: -1px;
+      background: linear-gradient(90deg, #6B4E16, #C88B28 20%, #F5DDA9 50%, #C88B28 80%, #6B4E16); box-shadow: 0 6px 12px rgba(0,0,0,0.5); }
+    .shelf-item .new-badge { top: 0; right: -6px; }
+    .shelf-tag { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+      background: rgba(22,36,54,0.88); color: var(--linen); font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 8px;
+      opacity: 0; transition: opacity 0.25s; }
+    .shelf-item:hover .shelf-tag { opacity: 1; }
+    @media (max-width: 768px) { .shelf-items { justify-content: flex-start; } .shelf-tag { opacity: 1; font-size: 0.66rem; } }
+    .all-card .sb { z-index: 2; position: absolute; top: 8px; left: 8px; background: #e0f2fe; color: #075985; font-size: 0.66rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
+    .all-card .sb.summer { background: #fef9c3; color: #854d0e; }
+    .all-card .nb { position: absolute; top: 8px; right: 8px; background: var(--sign-gold); color: #1a1a1a; font-size: 0.68rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
+
+    /* ===== العرض العائم للموديل ===== */
+    .showcase-overlay {
+      position: fixed; inset: 0; z-index: 220;
+      background: radial-gradient(circle at 35% 45%, rgba(42,20,30,0.86) 0%, rgba(10,18,30,0.96) 75%);
+      backdrop-filter: blur(14px); display: flex; justify-content: center; align-items: center;
+      padding: clamp(18px, 4vw, 48px); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .showcase-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .close-showcase {
+      position: fixed; top: 20px; left: 20px; width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(245,242,235,0.1); border: 1.5px solid rgba(201,53,71,0.65);
+      color: var(--linen); font-size: 1.1rem; font-weight: 900; cursor: pointer; z-index: 230;
+      display: flex; align-items: center; justify-content: center; transition: 0.22s;
+    }
+    .close-showcase:hover { background: var(--burgundy); color: #fff; transform: rotate(90deg); }
+
+    .showcase-stage {
+      width: 100%; max-width: 1120px; max-height: 92vh;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(24px, 4vw, 52px); align-items: center;
+    }
+    @media (max-width: 820px) {
+      .showcase-stage { grid-template-columns: 1fr; gap: 18px; overflow-y: auto; padding-top: 32px; padding-bottom: 16px; }
+    }
+    .floating-garment-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform: scale(0.72) translateY(36px); opacity: 0;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+    }
+    .showcase-overlay.open .floating-garment-col { transform: scale(1) translateY(0); opacity: 1; }
+
+    .zoom-stage {
+      position: relative; width: 100%; height: min(64vh, 520px);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; border-radius: 16px;
+    }
+    @media (max-width: 820px) { .zoom-stage { height: min(62vh, 520px); } }
+    .zoom-stage.zoomed { touch-action: none; }
+    .zoom-stage.zoomed { cursor: zoom-out; }
+    .zoom-stage img {
+      max-height: 96%; max-width: 96%; object-fit: contain;
+      filter: drop-shadow(0 28px 34px rgba(0,0,0,0.72)); transition: transform 0.18s ease-out; pointer-events: none;
+    }
+    .zoom-hint {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(13,23,36,0.72); color: var(--linen); border: 1px solid rgba(201,53,71,0.5);
+      font-size: 0.74rem; font-weight: 700; padding: 4px 14px; border-radius: 50px; pointer-events: none;
+    }
+    .zoom-stage.zoomed .zoom-hint { opacity: 0.2; }
+
+    .view-switches { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+    .view-switches button {
+      padding: 7px 20px; border-radius: 50px; border: 1px solid rgba(245,242,235,0.25);
+      background: rgba(245,242,235,0.07); color: var(--linen); cursor: pointer; font-weight: 700; font-size: 0.86rem;
+    }
+    .view-switches button.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy-glow); font-weight: 900; }
+    .view-switches button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .view-switches .spin-btn { background: rgba(201,168,90,0.14); border-color: rgba(230,192,104,0.55); color: #f5dda9; font-weight: 900; }
+    .zoom-stage.spinning { perspective: 900px; cursor: default; }
+    .zoom-stage.spinning img { transition: none !important; }
+
+    .floating-details-col {
+      display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; text-align: right;
+      max-height: 82vh; overflow-y: auto; padding-left: 6px; overscroll-behavior: contain;
+      transform: translateX(-28px); opacity: 0;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.42s ease 0.1s;
+    }
+    .showcase-overlay.open .floating-details-col { transform: translateX(0); opacity: 1; }
+    .code-badge {
+      background: rgba(155,29,44,0.32); color: var(--linen); border: 1px solid rgba(201,53,71,0.65);
+      padding: 4px 14px; border-radius: 50px; font-weight: 900; width: fit-content; font-size: 0.85rem;
+    }
+    /* توسيط من غير ما أول السطور تتقص لو الكلام طويل */
+    .floating-details-col > :first-child { margin-top: auto; flex-shrink: 0; }
+    .floating-details-col > :last-child { margin-bottom: auto; }
+    .floating-details-col > * { flex-shrink: 0; }
+    @media (max-width: 820px) { .floating-details-col { max-height: none; overflow: visible; } }
+    #modalDesc.clamped { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .desc-more {
+      margin-top: 6px; background: none; border: none; color: var(--sign-gold); font-weight: 900;
+      font-size: 0.84rem; cursor: pointer; padding: 2px 0; font-family: inherit;
+    }
+    .desc-more:hover { text-decoration: underline; }
+    .floating-details-col h2 { color: var(--linen); font-size: clamp(1.45rem, 2.8vw, 2.2rem); font-weight: 900; line-height: 1.25; }
+    .detail-divider { width: 72px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--burgundy), var(--burgundy-glow)); }
+    .spec-list { display: flex; flex-direction: column; gap: 12px; margin-top: 2px; }
+    .spec-item { border-right: 3px solid var(--burgundy-glow); padding: 3px 14px 3px 0; }
+    .spec-item strong { display: block; font-size: 0.8rem; color: var(--sign-gold); opacity: 0.92; margin-bottom: 2px; }
+    .spec-item span { color: var(--linen); font-weight: 700; font-size: 0.98rem; line-height: 1.5; white-space: pre-line; }
+
+    /* ===== نافذة تسجيل دخول العميل ===== */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 260; background: rgba(7, 13, 22, 0.86); backdrop-filter: blur(10px);
+      display: none; justify-content: center; align-items: center; padding: 18px;
+    }
+    .login-overlay.open { display: flex; }
+    .login-box {
+      width: 100%; max-width: 420px; background: var(--navy); border: 1.5px solid rgba(201,53,71,0.6);
+      border-radius: 20px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); text-align: right;
+    }
+    .login-box h3 { color: var(--linen); font-size: 1.3rem; font-weight: 900; margin-bottom: 6px; border-right: 4px solid var(--burgundy-glow); padding-right: 10px; }
+    .login-box p { font-size: 0.85rem; color: rgba(245,242,235,0.75); margin-bottom: 18px; line-height: 1.5; }
+    .login-field { margin-bottom: 14px; }
+    .login-field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: var(--linen); }
+    .login-field input {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid rgba(245,242,235,0.2);
+      background: var(--navy-deep); color: var(--linen); font-size: 0.96rem; font-weight: 700; direction: ltr; text-align: right;
+    }
+    .login-field input:focus { outline: none; border-color: var(--burgundy-glow); }
+    .login-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-primary {
+      flex: 1; background: var(--burgundy); color: #fff; border: none; padding: 10px;
+      border-radius: 10px; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--burgundy-hover); }
+    .btn-cancel {
+      background: rgba(245,242,235,0.1); color: var(--linen); border: 1px solid rgba(245,242,235,0.25);
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .wa-model-btn {
+      margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      background: #16a34a; color: #fff; border: none; border-radius: 50px; padding: 12px 22px;
+      font-weight: 900; font-size: 0.98rem; cursor: pointer; width: fit-content;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: 0.2s;
+    }
+    .wa-model-btn:hover { background: #15803d; transform: translateY(-2px); }
+    .wa-model-btn svg { width: 20px; height: 20px; fill: #fff; }
+    @media (max-width: 820px) { .wa-model-btn { width: 100%; } }
+    .share-model-btn {
+      margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      background: rgba(245,242,235,0.08); color: var(--linen); border: 1.5px solid rgba(245,242,235,0.35);
+      border-radius: 50px; padding: 11px 22px; font-weight: 900; font-size: 0.95rem; cursor: pointer; width: fit-content;
+      transition: 0.2s; font-family: inherit;
+    }
+    .share-model-btn:hover { background: rgba(245,242,235,0.16); }
+    .share-model-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    @media (max-width: 820px) { .share-model-btn { width: 100%; } }
+    .share-toast { display: none; margin-top: 6px; background: rgba(13,23,36,0.85); border: 1px solid rgba(201,53,71,0.55);
+      border-radius: 12px; padding: 10px 14px; font-size: 0.86rem; font-weight: 700; color: var(--linen); line-height: 1.6; }
+    .share-toast.show { display: block; }
+    .share-toast a { color: #4ade80; font-weight: 900; }
+    .login-err { color: #fca5a5; font-size: 0.83rem; font-weight: 700; margin-top: 10px; min-height: 20px; }
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute; pointer-events:none;">
+  <defs>
+    <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5DDA9"/><stop offset="50%" stop-color="#C88B28"/><stop offset="100%" stop-color="#6B4E16"/>
+    </linearGradient>
+    <linearGradient id="woodCrownGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8A542E"/><stop offset="55%" stop-color="#522E16"/><stop offset="100%" stop-color="#291509"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="intro-overlay" id="introOverlay" onclick="finishIntroNow()">
+  <div class="intro-content">
+    <div class="intro-logo">JOCKEY <span>GROUP</span></div>
+    <div class="intro-line"></div>
+    <div class="intro-slogan">يونيفورم مكانك عندنا</div>
+  </div>
+  <div class="intro-skip">اضغط في أي مكان للدخول فوراً</div>
+</div>
+
+<div class="ambient-spotlight"></div>
+
+<button class="portal-btn secondary all-btn" id="btnAllModels" onclick="openAllModels()">▦ كل الموديلات</button>
+<div class="all-ov" id="allOv">
+  <div class="all-head"><h3>كل الموديلات <span id="allCount"></span></h3><button class="all-close" onclick="closeAllModels()" aria-label="إغلاق">✕</button></div>
+  <div class="all-filters" id="allFilters"></div>
+  <div class="all-grid" id="allGrid"></div>
+</div>
+<div class="client-portal-bar" id="clientPortalBar">
+  <button class="portal-btn" id="btnOpenLogin" onclick="openClientLogin()">دخول العملاء (شماعتك الخاصة)</button>
+  <button class="portal-btn secondary" id="btnBackPublic" style="display:none;" onclick="exitClientMode()">العودة للمعرض العام</button>
+</div>
+
+<div class="showroom-viewport" id="showroomViewport">
+  <button class="nav-arrow arrow-right" id="arrowRight" onclick="turnWall(-1)" title="القسم السابق">❯</button>
+  <button class="nav-arrow arrow-left" id="arrowLeft" onclick="turnWall(1)" title="القسم التالي">❮</button>
+
+  <div class="crane-stage" id="craneStage">
+    <div class="camera-dolly" id="cameraDolly">
+      <div class="camera-rig" id="cameraRig">
+        <div class="wall-panel" id="panelA">
+          <div class="sign-text-box"><div class="sign-title"></div></div>
+          <div class="brass-rail-bar"></div>
+          <div class="garments-rail-zone"></div>
+          <div class="wall-shade"></div>
+        </div>
+        <div class="wall-panel" id="panelB" style="visibility:hidden; pointer-events:none;">
+          <div class="sign-text-box"><div class="sign-title"></div></div>
+          <div class="brass-rail-bar"></div>
+          <div class="garments-rail-zone"></div>
+          <div class="wall-shade"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="walls-bar" id="wallsBar"></div>
+</div>
+
+<div class="showcase-overlay" id="modelModal" onclick="if(event.target===this) closeModal()">
+  <button class="close-showcase" onclick="closeModal()" title="إغلاق">✕</button>
+  <div class="showcase-stage" onclick="if(event.target===this) closeModal()">
+    <div class="floating-garment-col">
+      <div class="zoom-stage" id="zoomStage">
+        <img id="modalImg" referrerpolicy="no-referrer" src="" alt="" />
+        <span class="zoom-hint" id="zoomHint">مرّر الماوس لتكبير الخامة 🔍</span>
+      </div>
+      <div class="view-switches">
+        <button id="btnFront" class="active" onclick="switchView('front')">أمامي (وش)</button>
+        <button id="btnBack" onclick="switchView('back')">خلفي (ضهر)</button>
+        <button id="btnSide" onclick="switchView('side')">جانبي (جنب)</button>
+        <button id="btnSpin" class="spin-btn" onclick="spinModel(true)">🔄 لفّ القطعة</button>
+      </div>
+    </div>
+
+    <div class="floating-details-col">
+      <span class="code-badge" id="modalCode"></span>
+      <h2 id="modalTitle"></h2>
+      <div class="detail-divider"></div>
+      <div class="spec-list">
+        <div class="spec-item" id="wrapDesc" style="display:none;">
+          <strong>وصف الموديل</strong>
+          <span id="modalDesc"></span>
+          <button type="button" class="desc-more" id="descMore" onclick="toggleDesc()" style="display:none;">اقرأ الوصف كامل ▾</button>
+        </div>
+        <div class="spec-item">
+          <strong>الخامة الأساسية والمواصفات</strong>
+          <span id="modalFabric"></span>
+        </div>
+        <div class="spec-item" id="wrapAltFabrics" style="display:none;">
+          <strong>خامات بديلة متاحة للتنفيذ</strong>
+          <span id="modalAltFabrics"></span>
+        </div>
+        <div class="spec-item">
+          <strong>الألوان المتاحة</strong>
+          <span id="modalColors"></span>
+        </div>
+        <div class="spec-item" id="wrapMoq" style="display:none;">
+          <strong>أقل كمية للطلب</strong>
+          <span id="modalMoq"></span>
+        </div>
+      </div>
+      <button class="wa-model-btn" onclick="askOnWhatsApp()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 5 5.1-1.3A9.8 9.8 0 1 0 12 2.2zm4.5 11.8c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
+        اسأل على الموديل ده واتساب
+      </button>
+      <button class="share-model-btn" onclick="shareModel()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.1c.1-.3.1-.5.1-.8s0-.5-.1-.8l7-4.1c.5.5 1.3.8 2.1.8a3 3 0 1 0-3-3c0 .3 0 .5.1.8l-7 4.1a3 3 0 1 0 0 4.4l7.1 4.2c-.1.2-.1.4-.1.7a2.9 2.9 0 1 0 2.9-3z"/></svg>
+        شارك الموديل
+      </button>
+      <div class="share-toast" id="shareToast"></div>
+    </div>
+  </div>
+</div>
+
+<div class="login-overlay" id="loginOverlay" onclick="if(event.target===this) closeClientLogin()">
+  <div class="login-box">
+    <h3>شماعة العميل الخاصة</h3>
+    <p>أدخل كود العميل ورقم الموبايل المسجّل لعرض جميع الموديلات المنفّذة لشركتك.</p>
+    <div class="login-field">
+      <label>كود العميل (Client ID)</label>
+      <input type="text" id="loginClientId" placeholder="مثال: CLT-1001" value="" />
+    </div>
+    <div class="login-field">
+      <label>رقم الموبايل المسجّل</label>
+      <input type="tel" id="loginPhone" placeholder="01xxxxxxxxx" />
+    </div>
+    <div class="login-actions">
+      <button class="btn-primary" id="btnSubmitLogin" onclick="submitClientLogin()">عرض موديلاتي</button>
+      <button class="btn-cancel" onclick="closeClientLogin()">إلغاء</button>
+    </div>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<script type="application/json" id="server-data"></script>
+
+<script>
+  var catalogData = { racks: [], models: [] };
+  var currentWallIndex = 0, currentModel = null, isTurning = false, mobileZoomed = false, introDone = false, activeClientSession = null;
+  var TURN_ANGLE = 36, TURN_MS = 840;
+
+  var introOverlay = document.getElementById("introOverlay"), craneStage = document.getElementById("craneStage"),
+      viewport = document.getElementById("showroomViewport"), cameraDolly = document.getElementById("cameraDolly"),
+      cameraRig = document.getElementById("cameraRig"), activePanel = document.getElementById("panelA"),
+      bufferPanel = document.getElementById("panelB"), zoomStage = document.getElementById("zoomStage"),
+      modalImg = document.getElementById("modalImg");
+
+  var SVG_HANGER_UNIFIED =
+    '<svg class="hanger-svg" viewBox="0 0 64 76" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M27 18 C27 5, 42 5, 42 16 C42 23, 32 25, 32 33 L32 42" fill="none" stroke="url(#brassGrad)" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<path d="M29 12 C32 7, 38 8, 39 14" fill="none" stroke="#FFF7D6" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>' +
+      '<path d="M32 39 C26 39, 21 44, 17 53 C16 56, 19 60, 24 59 C27 58, 29 56, 32 56 C35 56, 37 58, 40 59 C45 60, 48 56, 47 53 C43 44, 38 39, 32 39 Z" fill="url(#woodCrownGrad)" stroke="#231207" stroke-width="1.2"/>' +
+      '<path d="M32 41 C27 41, 23 45, 20 52" fill="none" stroke="#B67B4E" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>' +
+    '</svg>';
+
+  function revealShowroomLights() {
+    if (introDone) return;
+    setTimeout(function() {
+      if (introDone) return;
+      introOverlay.classList.add("lights-on"); craneStage.classList.add("illuminated");
+      setTimeout(function() { introDone = true; introOverlay.classList.add("hidden"); }, 820);
+    }, 1250);
+  }
+  function finishIntroNow() {
+    if (introDone) return;
+    introDone = true;
+    introOverlay.classList.add("lights-on"); craneStage.classList.add("illuminated");
+    setTimeout(function() { introOverlay.classList.add("hidden"); }, 260);
+  }
+  /* الصور بمقاس على قد الشاشة: الموبايل ياخد صورة أصغر (أسرع بكتير)، والتكبير ياخد الأكبر */
+  var IMG_W = window.innerWidth <= 768 ? 640 : 1000;
+  var ZOOM_W = window.innerWidth <= 768 ? 1200 : 1600;
+  function getImgUrl(url, w) {
+    if (!url) return "";
+    var m = String(url).match(/[-\w]{25,}/);
+    return m ? "https://lh3.googleusercontent.com/d/" + m[0] + "=w" + (w || IMG_W) : url;
+  }
+  function getGarmentTypeClass(t) {
+    var v = String(t || "Top").trim().toLowerCase();
+    if (v === "pants" || v === "bottom") return "type-pants";
+    if (v === "long" || v === "apron" || v === "coat") return "type-long";
+    if (v === "coverall" || v === "full" || v === "suit") return "type-coverall";
+    return "type-top";
+  }
+  function modelBelongsToRack(model, rackId) {
+    var tokens = String(model.Rack_ID || "").split(/[,،;\n]+/).map(function(s) { return s.trim(); });
+    return tokens.indexOf(String(rackId || "").trim()) !== -1;
+  }
+
+  function startApp() {
+    try {
+      var raw = document.getElementById("server-data").textContent.trim();
+      if (raw && raw.charAt(0) === "{") {
+        var parsed = JSON.parse(raw);
+        if (parsed.status === "success") { initShowroomRoom(parsed); return; }
+      }
+    } catch (e) {}
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(res) { if (res && res.status === "success") initShowroomRoom(res); else finishIntroNow(); })
+        .withFailureHandler(function() { finishIntroNow(); })
+        .apiGetPublicCatalog();
+    } else revealShowroomLights();
+  }
+  function initShowroomRoom(data) {
+    catalogData = data; renderWallsBar();
+    renderRackIntoPanel(activePanel, catalogData.racks[currentWallIndex], null);
+    activePanel.style.visibility = "visible"; activePanel.style.pointerEvents = "auto";
+    if (window.innerWidth <= 768) document.getElementById("zoomHint").textContent = "اضغط على الصورة لتكبير الخامة 🔍";
+    revealShowroomLights();
+    if (document.getElementById("loginClientId").value.trim()) setTimeout(openClientLogin, 1500);
+    else if (window.innerWidth <= 768) runDemoWhenSeen();
+    showroomReady = true;
+    if (pendingRackId) setTimeout(function() { goToRackId(pendingRackId); }, 700);
+    if (pendingModelId) setTimeout(function() { openModelById(pendingModelId); }, 900);
+    if (pendingPick) setTimeout(function() { openPick(pendingPick.ids, pendingPick.to); }, 700);
+    /* الصالة مفتوحة لوحدها (مش جوه الموقع) بلينك فيه ?model= */
+    try {
+      if (window.top === window && typeof google !== "undefined" && google.script && google.script.url)
+        google.script.url.getLocation(function(loc) {
+          if (!loc || !loc.parameter) return;
+          if (loc.parameter.model) openModelById(loc.parameter.model);
+          else if (loc.parameter.pick) openPick(loc.parameter.pick, loc.parameter.to);
+        });
+    } catch (e) {}
+  }
+  /* فتح شماعة معينة لما الزائر يدوس على كارت مجال في الموقع (مطاعم، طبي...) */
+  var showroomReady = false, pendingRackId = "";
+  function goToRackId(id) {
+    id = String(id || "");
+    if (!id) return;
+    if (!showroomReady) { pendingRackId = id; return; }
+    pendingRackId = "";
+    if (activeClientSession || !catalogData.racks.length) return;
+    var idx = -1;
+    for (var i = 0; i < catalogData.racks.length; i++) {
+      var rid = String(catalogData.racks[i].Rack_ID);
+      if (rid === id || rid.indexOf(id + "~") === 0) { idx = i; break; }
+    }
+    if (idx < 0 || idx === currentWallIndex) return;
+    if (isTurning) { setTimeout(function() { goToRackId(id); }, 450); return; }
+    turnWall(idx > currentWallIndex ? 1 : -1, idx);
+  }
+  window.addEventListener("message", function(e) {
+    var d = e.data;
+    if (!d || typeof d !== "object") return;
+    if (e.origin !== location.origin && !/^https:\/\/([a-z0-9-]+\.)*vercel\.app$/.test(String(e.origin || ""))) return;
+    if (d.jg === "rack") goToRackId(d.id);
+    else if (d.jg === "model") openModelById(d.id);
+    else if (d.jg === "pick") openPick(d.ids, d.to);
+    else if (d.jg === "shareAck") shareAcked = true;
+  });
+  /* على الموبايل: أول قطعة تتفرد وتتهز لوحدها مرة واحدة، عشان الزائر يعرف إنه يقدر يدوس عليها */
+  /* الحركة بتشتغل لما الزائر يوصل للصالة فعلاً (مش وهو لسه فوق في الصفحة) */
+  function runDemoWhenSeen() {
+    var target = document.querySelector(".hanger-item");
+    if (!target || !("IntersectionObserver" in window)) { setTimeout(mobileDemo, 3300); return; }
+    var io = new IntersectionObserver(function(entries) {
+      if (entries[0].intersectionRatio >= 0.6) { io.disconnect(); setTimeout(mobileDemo, 900); }
+    }, { threshold: [0.6] });
+    io.observe(target);
+  }
+  function mobileDemo() {
+    if (activeClientSession) return;
+    var first = activePanel.querySelector(".hanger-item");
+    if (!first || activePanel.querySelector(".hanger-item.expanded")) return;
+    first.classList.add("expanded");
+    setTimeout(function() { if (!currentModel) first.classList.remove("expanded"); }, 2200);
+  }
+
+  /* ===== كل الموديلات: كل الموديلات العامة في مربعات، ومنها تفتح أي موديل ===== */
+  var allFilter = "";
+  function allBaseRack(id) { return String(id || "").split("~")[0]; }
+  function openAllModels() {
+    var racks = [], seen = {};
+    catalogData.racks.forEach(function(r) {
+      var b = allBaseRack(r.Rack_ID);
+      if (b === "NEWEST" || seen[b]) return; seen[b] = 1;
+      racks.push({ id: b, name: String(r.Rack_Name).replace(/\s\d+$/, "") });
+    });
+    var f = document.getElementById("allFilters");
+    f.innerHTML = '<button data-r="" class="' + (allFilter ? '' : 'on') + '">الكل</button>' + racks.map(function(r) {
+      return '<button data-r="' + r.id + '" class="' + (allFilter === r.id ? 'on' : '') + '">' + r.name.replace(/</g, '&lt;') + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(f.querySelectorAll('button'), function(b) {
+      b.onclick = function() { allFilter = b.getAttribute('data-r'); openAllModels(); };
+    });
+    var seenM = {}, list = catalogData.models.filter(function(m) {
+      if (!m.Model_ID || seenM[m.Model_ID]) return false;
+      var toks = String(m.All_Racks != null ? m.All_Racks : (m.Rack_ID || "")).split(",").map(function(t) { return allBaseRack(t.trim()); });
+      if (allFilter && toks.indexOf(allFilter) === -1) return false;
+      seenM[m.Model_ID] = 1; return true;
+    });
+    list = list.slice().reverse().sort(function(a, b) { return (a.Off_Season ? 1 : 0) - (b.Off_Season ? 1 : 0); });
+    document.getElementById("allCount").textContent = "(" + list.length + ")";
+    var g = document.getElementById("allGrid");
+    g.innerHTML = list.map(function(m, i) {
+      var img = getImgUrl(m.Img_Front || m.Img_Side || m.Img_Back, 400);
+      var isNew = String(m.Rack_ID || "").indexOf("NEWEST") !== -1;
+      var sb = m.Off_Season === "Winter" ? '<span class="sb">شتوي</span>' : m.Off_Season === "Summer" ? '<span class="sb summer">صيفي</span>' : '';
+      return '<div class="all-card" data-i="' + i + '">' + (isNew ? '<span class="nb">جديد</span>' : '') + sb +
+        '<div class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="' + img + '" alt=""></div>' +
+        '<b>' + String(m.Model_Name || '').replace(/</g, '&lt;') + '</b><small>' + String(m.Fabric || '').replace(/</g, '&lt;') + '</small></div>';
+    }).join('');
+    Array.prototype.forEach.call(g.querySelectorAll('.all-card'), function(c) {
+      c.onclick = function() { openModal(list[Number(c.getAttribute('data-i'))]); };
+    });
+    document.getElementById("allOv").classList.add("open");
+  }
+  function closeAllModels() { document.getElementById("allOv").classList.remove("open"); }
+  function renderWallsBar() {
+    var bar = document.getElementById("wallsBar"); bar.innerHTML = "";
+    if (activeClientSession) {
+      var badge = document.createElement("div"); badge.className = "wall-dot active";
+      badge.textContent = activeClientSession.isPick ? activeClientSession.name : "شماعة العميل: " + activeClientSession.name; bar.appendChild(badge); return;
+    }
+    for (var i = 0; i < catalogData.racks.length; i++) {
+      (function(idx) {
+        var dot = document.createElement("div");
+        dot.className = "wall-dot" + (idx === currentWallIndex ? " active" : "");
+        dot.textContent = catalogData.racks[idx].Rack_Name;
+        dot.onclick = function() { if (idx === currentWallIndex || isTurning) return; turnWall(idx > currentWallIndex ? 1 : -1, idx); };
+        bar.appendChild(dot);
+      })(i);
+    }
+  }
+  function renderRackIntoPanel(panelEl, rack, customModels) {
+    if (!rack) return;
+    panelEl.querySelector(".sign-title").textContent = rack.Rack_Name;
+    var track = panelEl.querySelector(".garments-rail-zone"); track.innerHTML = ""; track.scrollLeft = 0;
+    var rackModels = customModels !== null
+      ? customModels
+      : catalogData.models.filter(function(m) { return modelBelongsToRack(m, rack.Rack_ID); });
+    var isNewest = customModels === null && rack.Rack_ID === "NEWEST";
+    if (isNewest) rackModels.sort(function(a, b) { return (Number(a.New_Rank) || 0) - (Number(b.New_Rank) || 0); });
+    else if (customModels === null && rack.Model_Order && rack.Model_Order.length) {
+      var ord = rack.Model_Order, pos = function(m) { var k = ord.indexOf(m.Model_ID); return k === -1 ? 999 : k; };
+      rackModels.sort(function(a, b) { return pos(a) - pos(b); });
+    }
+    var isShelf = customModels === null && rack.Display === "Shelf";
+    panelEl.classList.toggle("shelf-mode", isShelf);
+    if (isShelf && rackModels.length) { renderShelves(panelEl, track, rackModels); return; }
+
+    if (rackModels.length === 0) {
+      track.innerHTML = '<div style="margin-top:90px;background:rgba(22,36,54,0.82);border:1px solid rgba(201,53,71,0.5);padding:14px 26px;border-radius:12px;color:#F5F2EB;font-weight:700;">' +
+        (customModels !== null ? 'لا توجد موديلات مربوطة بهذا العميل حالياً' : 'لا توجد موديلات معلقة في هذا القسم حالياً') + '</div>';
+      return;
+    }
+    for (var i = 0; i < rackModels.length; i++) {
+      (function(model) {
+        if (/^(accessory|shelf)$/i.test(String(model.Garment_Type || "").trim())) {
+          // إكسسوار وسط شماعة عميل/مختارات: يقف على قاعدة صغيرة بدل ما يتعلق
+          var acc = document.createElement("div"); acc.className = "shelf-item solo";
+          var aUrl = getImgUrl(model.Img_Front) || getImgUrl(model.Img_Side);
+          var nm = String(model.Model_Name || "").replace(/</g, "&lt;");
+          acc.innerHTML = (aUrl ? '<img referrerpolicy="no-referrer" src="' + aUrl + '" alt="' + nm + '">' : '<div class="no-img-box">' + nm + '</div>') +
+            '<span class="mini-plank"></span><span class="shelf-tag">' + nm + '</span>';
+          acc.onclick = function() { openModal(model); };
+          track.appendChild(acc); return;
+        }
+        var sideUrl = getImgUrl(model.Img_Side), frontUrl = getImgUrl(model.Img_Front);
+        var hasBoth = sideUrl && frontUrl, hasAny = sideUrl || frontUrl;
+        var item = document.createElement("div");
+        item.className = "hanger-item " + getGarmentTypeClass(model.Garment_Type);
+        var fit = Number(model.Fit_Scale) || 100;
+        if (fit !== 100) item.style.setProperty("--fit", Math.max(0.6, Math.min(1.5, fit / 100)));
+        item.onclick = function() {
+          if (window.innerWidth <= 768 && !item.classList.contains("expanded")) {
+            var all = panelEl.querySelectorAll(".hanger-item");
+            for (var k = 0; k < all.length; k++) all[k].classList.remove("expanded");
+            item.classList.add("expanded");
+          } else openModal(model);
+        };
+        var imgsHtml = "";
+        if (hasAny) {
+          if (sideUrl) imgsHtml += '<img class="img-side" referrerpolicy="no-referrer" src="' + sideUrl + '" alt="">';
+          if (frontUrl) imgsHtml += '<img class="img-front" referrerpolicy="no-referrer" src="' + frontUrl + '" alt="">';
+        } else imgsHtml = '<div class="no-img-box">' + model.Model_Name + '</div>';
+        item.innerHTML =
+          '<div class="hanger-head-wrap">' + SVG_HANGER_UNIFIED + '</div>' +
+          '<div class="garment-imgs ' + (hasBoth ? '' : 'front-only') + '">' + imgsHtml + '</div>' +
+          (isNewest ? '<span class="new-badge">جديد</span>' : '') +
+          '<div class="item-tag"><h4>' + model.Model_Name + '</h4><small>اضغط للتفاصيل والتكبير</small></div>';
+        track.appendChild(item);
+      })(rackModels[i]);
+    }
+  }
+  /* الإكسسوارات: القطع واقفة على رفّين (النص الأول فوق والباقي تحت) */
+  function renderShelves(panelEl, track, rackModels) {
+    var half = Math.ceil(rackModels.length / 2);
+    var rows = [rackModels.slice(0, half), rackModels.slice(half)].filter(function(r) { return r.length; });
+    if (rows.length === 1) rows.push([]);
+    rows.forEach(function(row) {
+      var r = document.createElement("div"); r.className = "shelf-row";
+      var box = document.createElement("div"); box.className = "shelf-items";
+      row.forEach(function(model) {
+        var url = getImgUrl(model.Img_Front) || getImgUrl(model.Img_Side);
+        var item = document.createElement("div"); item.className = "shelf-item";
+        var fit = Number(model.Fit_Scale) || 100;
+        if (fit !== 100) item.style.setProperty("--fit", Math.max(0.6, Math.min(1.5, fit / 100)));
+        var nm = String(model.Model_Name || "").replace(/</g, "&lt;");
+        item.innerHTML = (url ? '<img referrerpolicy="no-referrer" src="' + url + '" alt="' + nm + '">' : '<div class="no-img-box">' + nm + '</div>') +
+          (String(model.Rack_ID || "").indexOf("NEWEST") !== -1 ? '<span class="new-badge">جديد</span>' : '') +
+          '<span class="shelf-tag">' + nm + '</span>';
+        item.onclick = function() { openModal(model); };
+        box.appendChild(item);
+      });
+      var plank = document.createElement("div"); plank.className = "shelf-plank"; plank.innerHTML = '<i class="l"></i><i class="r"></i>';
+      r.appendChild(box); r.appendChild(plank); track.appendChild(r);
+    });
+  }
+  function openClientLogin() { document.getElementById("loginErr").textContent = ""; document.getElementById("loginOverlay").classList.add("open"); }
+  function closeClientLogin() { document.getElementById("loginOverlay").classList.remove("open"); }
+  function submitClientLogin() {
+    var cid = document.getElementById("loginClientId").value.trim(), phone = document.getElementById("loginPhone").value.trim();
+    var errEl = document.getElementById("loginErr"), btn = document.getElementById("btnSubmitLogin");
+    errEl.textContent = "";
+    if (!cid || !phone) { errEl.textContent = "يرجى كتابة كود العميل ورقم الموبايل."; return; }
+    btn.disabled = true; btn.textContent = "جاري التحقق...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "عرض موديلاتي";
+        if (res && res.status === "success") {
+          activeClientSession = { id: res.client.id, name: res.client.name, models: res.models };
+          closeClientLogin();
+          document.getElementById("arrowRight").style.display = "none"; document.getElementById("arrowLeft").style.display = "none";
+          document.getElementById("btnOpenLogin").style.display = "none"; document.getElementById("btnBackPublic").style.display = "inline-block";
+          renderWallsBar(); renderRackIntoPanel(activePanel, { Rack_ID: "__CLIENT__", Rack_Name: res.client.name }, res.models);
+        } else errEl.textContent = (res && res.message) ? res.message : "بيانات الدخول غير صحيحة.";
+      })
+      .withFailureHandler(function(err) { btn.disabled = false; btn.textContent = "عرض موديلاتي"; errEl.textContent = "تعذر الاتصال: " + err.message; })
+      .apiClientLogin(cid, phone);
+  }
+  function exitClientMode() {
+    activeClientSession = null;
+    document.getElementById("arrowRight").style.display = "flex"; document.getElementById("arrowLeft").style.display = "flex";
+    document.getElementById("btnOpenLogin").style.display = "inline-block"; document.getElementById("btnBackPublic").style.display = "none";
+    renderWallsBar(); renderRackIntoPanel(activePanel, catalogData.racks[currentWallIndex], null);
+  }
+  function turnWall(direction, targetIndex) {
+    if (isTurning || activeClientSession || catalogData.racks.length <= 1) return;
+    isTurning = true;
+    var total = catalogData.racks.length;
+    var nextIdx = (typeof targetIndex === "number") ? targetIndex : (currentWallIndex + direction + total) % total;
+    var wallWidth = activePanel.getBoundingClientRect().width || window.innerWidth;
+    var radius = Math.round((wallWidth / 2) / Math.tan((TURN_ANGLE / 2) * (Math.PI / 180)));
+    viewport.style.perspective = Math.max(1050, Math.round(wallWidth * 1.15)) + "px";
+    renderRackIntoPanel(bufferPanel, catalogData.racks[nextIdx], null);
+
+    var incomingAngle = direction > 0 ? TURN_ANGLE : -TURN_ANGLE, targetRigRot = direction > 0 ? -TURN_ANGLE : TURN_ANGLE;
+    var activeShade = activePanel.querySelector(".wall-shade"), bufferShade = bufferPanel.querySelector(".wall-shade");
+    var activeSign = activePanel.querySelector(".sign-text-box"), bufferSign = bufferPanel.querySelector(".sign-text-box");
+    var activeRail = activePanel.querySelector(".garments-rail-zone"), bufferRail = bufferPanel.querySelector(".garments-rail-zone");
+
+    cameraRig.classList.remove("turning"); cameraDolly.classList.remove("breathing");
+    cameraRig.style.transform = "translateZ(" + radius + "px) rotateY(0deg)";
+    activePanel.style.transform = "rotateY(0deg) translateZ(" + (-radius) + "px)"; activePanel.style.visibility = "visible"; activePanel.style.pointerEvents = "none";
+    bufferPanel.style.transform = "rotateY(" + incomingAngle + "deg) translateZ(" + (-radius) + "px)"; bufferPanel.style.visibility = "visible"; bufferPanel.style.pointerEvents = "none";
+    activeShade.style.transition = "none"; bufferShade.style.transition = "none"; activeShade.style.opacity = "0"; bufferShade.style.opacity = "0.52";
+
+    var pShift = direction > 0 ? -26 : 26;
+    bufferSign.style.transition = "none"; bufferRail.style.transition = "none";
+    bufferSign.style.transform = "translate(calc(-50% + " + pShift + "px), -50%)";
+    bufferRail.style.transform = "translateX(calc(-50% + " + Math.round(pShift * 1.35) + "px))";
+    void cameraRig.offsetWidth;
+
+    cameraRig.classList.add("turning"); cameraDolly.classList.add("breathing");
+    activeShade.style.transition = ""; bufferShade.style.transition = ""; bufferSign.style.transition = ""; bufferRail.style.transition = "";
+    cameraRig.style.transform = "translateZ(" + radius + "px) rotateY(" + targetRigRot + "deg)";
+    activeShade.style.opacity = "0.54"; bufferShade.style.opacity = "0";
+    activeSign.style.transform = "translate(calc(-50% + " + (-pShift) + "px), -50%)";
+    activeRail.style.transform = "translateX(calc(-50% + " + Math.round(-pShift * 1.35) + "px))";
+    bufferSign.style.transform = "translate(-50%, -50%)"; bufferRail.style.transform = "translateX(-50%)";
+    currentWallIndex = nextIdx; renderWallsBar();
+
+    setTimeout(function() {
+      var prevPanel = activePanel; activePanel = bufferPanel; bufferPanel = prevPanel;
+      cameraRig.classList.remove("turning"); cameraDolly.classList.remove("breathing"); cameraRig.style.transform = "none";
+      activePanel.style.transform = "none"; activePanel.style.pointerEvents = "auto"; activePanel.querySelector(".wall-shade").style.opacity = "0";
+      bufferPanel.style.visibility = "hidden"; bufferPanel.style.transform = "none";
+      bufferPanel.querySelector(".sign-text-box").style.transform = "translate(-50%, -50%)";
+      bufferPanel.querySelector(".garments-rail-zone").style.transform = "translateX(-50%)";
+      isTurning = false;
+    }, TURN_MS + 20);
+  }
+  function setOptionalField(wrapId, spanId, val) {
+    var wrap = document.getElementById(wrapId);
+    if (val && String(val).trim()) { document.getElementById(spanId).textContent = val; wrap.style.display = "block"; }
+    else wrap.style.display = "none";
+  }
+  /* الوصف الطويل: يظهر 5 سطور بس، وزرار "اقرأ الوصف كامل" */
+  function setupDesc() {
+    var d = document.getElementById("modalDesc"), b = document.getElementById("descMore");
+    d.classList.add("clamped"); b.style.display = "none"; b.textContent = "اقرأ الوصف كامل ▾";
+    var col = document.querySelector(".floating-details-col"); if (col) col.scrollTop = 0;
+    requestAnimationFrame(function() { if (d.scrollHeight > d.clientHeight + 4) b.style.display = "inline-block"; else d.classList.remove("clamped"); });
+  }
+  function toggleDesc() {
+    var d = document.getElementById("modalDesc"), b = document.getElementById("descMore");
+    var open = d.classList.toggle("clamped") === false;
+    b.textContent = open ? "إخفاء ▴" : "اقرأ الوصف كامل ▾";
+  }
+  function openModal(model) {
+    currentModel = model; resetZoom();
+    document.getElementById("modalCode").textContent = model.Model_ID;
+    document.getElementById("modalTitle").textContent = model.Model_Name;
+    document.getElementById("modalFabric").textContent = model.Fabric || "غير محدد";
+    document.getElementById("modalColors").textContent = model.Colors || "حسب الطلب";
+    setOptionalField("wrapDesc", "modalDesc", model.Description);
+    setupDesc();
+    setOptionalField("wrapAltFabrics", "modalAltFabrics", model.Alt_Fabrics);
+    setOptionalField("wrapMoq", "modalMoq", model.MOQ);
+    document.getElementById("btnFront").disabled = !model.Img_Front;
+    document.getElementById("btnBack").disabled = !model.Img_Back;
+    document.getElementById("btnSide").disabled = !model.Img_Side;
+    if (model.Img_Front) switchView("front"); else if (model.Img_Side) switchView("side"); else if (model.Img_Back) switchView("back"); else modalImg.src = "";
+    document.getElementById("modelModal").classList.add("open");
+    if (typeof google !== "undefined" && google.script && google.script.run) google.script.run.apiTrackView(model.Model_ID);
+    document.getElementById("btnSpin").style.display = (model.Img_Front && (model.Img_Side || model.Img_Back)) ? "" : "none";
+    // لفّة واحدة لوحدها بعد ما الموديل يفتح، علشان الزائر يشوف القطعة من كل ناحية
+    var openedId = model.Model_ID;
+    setTimeout(function() { if (currentModel && currentModel.Model_ID === openedId && document.getElementById("modelModal").classList.contains("open") && !mobileZoomed) spinModel(false); }, 1400);
+  }
+  /* ===== لفّة القطعة: وش ← جنب ← ضهر ← الجنب التاني ← وش، من الـ 3 صور ===== */
+  var spinToken = 0;
+  function stopSpin() { spinToken++; zoomStage.classList.remove("spinning"); }
+  function spinModel(byUser) {
+    var m = currentModel;
+    if (!m || !m.Img_Front || !(m.Img_Side || m.Img_Back)) return;
+    if (!byUser && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var my = ++spinToken;
+    resetZoom();
+    var urls = { front: getImgUrl(m.Img_Front, ZOOM_W), side: getImgUrl(m.Img_Side || m.Img_Front, ZOOM_W), back: getImgUrl(m.Img_Back || m.Img_Front, ZOOM_W) };
+    var steps = [];
+    if (m.Img_Side) steps.push({ v: "side", flip: 1 });
+    if (m.Img_Back) steps.push({ v: "back", flip: 1 });
+    if (m.Img_Side) steps.push({ v: "side", flip: -1 });
+    steps.push({ v: "front", flip: 1 });
+    // نحمّل الصور الأول علشان اللفّة تبقى ناعمة
+    var pre = Object.keys(urls).map(function(k) { var i = new Image(); i.referrerPolicy = "no-referrer"; i.src = urls[k]; return i.decode ? i.decode().catch(function() {}) : Promise.resolve(); });
+    Promise.all(pre).then(function() {
+      if (my !== spinToken) return;
+      zoomStage.classList.add("spinning");
+      var flip = 1, i = 0;
+      function anim(from, to, ms, done) {
+        var t0 = performance.now();
+        (function f(now) {
+          if (my !== spinToken) return;
+          var k = Math.min(1, (now - t0) / ms), e = from < to ? k * k : 1 - (1 - k) * (1 - k);
+          var a = from + (to - from) * (from < to ? k * k : 1 - (1 - k) * (1 - k));
+          modalImg.style.transform = "rotateY(" + a + "deg) scaleX(" + flip + ")";
+          if (k < 1) requestAnimationFrame(f); else done();
+        })(t0);
+      }
+      function next() {
+        if (my !== spinToken) return;
+        if (i >= steps.length) { modalImg.style.transform = "scale(1)"; zoomStage.classList.remove("spinning"); switchView("front"); return; }
+        var st = steps[i++];
+        anim(0, 90, 230, function() {
+          modalImg.src = urls[st.v]; flip = st.flip;
+          ["btnFront", "btnBack", "btnSide"].forEach(function(id) { document.getElementById(id).classList.toggle("active", id === (st.v === "front" ? "btnFront" : st.v === "back" ? "btnBack" : "btnSide")); });
+          anim(-90, 0, 230, function() { setTimeout(next, st.v === "front" ? 0 : 650); });
+        });
+      }
+      setTimeout(next, 250);
+    });
+  }
+  function switchView(side) {
+    stopSpin();
+    resetZoom();
+    document.getElementById("btnFront").classList.toggle("active", side === "front");
+    document.getElementById("btnBack").classList.toggle("active", side === "back");
+    document.getElementById("btnSide").classList.toggle("active", side === "side");
+    var raw = side === "back" ? (currentModel.Img_Back || currentModel.Img_Front) : side === "side" ? (currentModel.Img_Side || currentModel.Img_Front) : (currentModel.Img_Front || currentModel.Img_Side || currentModel.Img_Back);
+    modalImg.src = getImgUrl(raw, ZOOM_W);
+  }
+  var WHATSAPP_NUMBER = "201276789476";
+  /* ===== شارك الموديل: لينك بيفتح موقع جوكي جروب على الموديل ده بالظبط (حتى لو خاص) ===== */
+  var SITE_URL = "https://jockey-group.vercel.app/";
+  function modelShareUrl(m) { return SITE_URL + "m/" + encodeURIComponent(m.Model_ID); }
+  function showShareToast(html) {
+    var t = document.getElementById("shareToast"); t.innerHTML = html; t.classList.add("show");
+    clearTimeout(showShareToast._t); showShareToast._t = setTimeout(function() { t.classList.remove("show"); }, 9000);
+  }
+  function shareFallback(m, url) {
+    var copied = false;
+    try {
+      var ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      copied = document.execCommand("copy"); document.body.removeChild(ta);
+    } catch (e) {}
+    var wa = "https://wa.me/?text=" + encodeURIComponent(m.Model_Name + " - جوكي جروب لليونيفورم\n" + url);
+    showShareToast((copied ? "✓ اتنسخ لينك الموديل. " : "لينك الموديل: <span dir=\"ltr\">" + url + "</span><br>") +
+      '<a href="' + wa + '" target="_blank" rel="noopener">ابعته واتساب</a>');
+  }
+  var shareAcked = false;
+  function shareModel() {
+    if (!currentModel) return;
+    var m = currentModel, url = modelShareUrl(m);
+    if (window.top !== window) {
+      shareAcked = false;
+      try { window.top.postMessage({ jg: "share", id: m.Model_ID, name: m.Model_Name, url: url }, "*"); } catch (e) {}
+      setTimeout(function() { if (!shareAcked) shareFallback(m, url); }, 700);
+    } else if (navigator.share) {
+      navigator.share({ title: m.Model_Name + " | جوكي جروب", text: m.Model_Name + " - جوكي جروب لليونيفورم", url: url })
+        .catch(function(err) { if (!err || err.name !== "AbortError") shareFallback(m, url); });
+    } else shareFallback(m, url);
+  }
+  /* فتح موديل معين من لينك المشاركة */
+  var pendingModelId = "", handledModelId = "";
+  function openModelById(id) {
+    id = String(id || "").trim();
+    if (!id || id === handledModelId) return;
+    if (!showroomReady) { pendingModelId = id; return; }
+    handledModelId = id; pendingModelId = "";
+    function opened() { try { if (window.top !== window) window.top.postMessage({ jg: "modelOpened", id: id }, "*"); } catch (e) {} }
+    var m = catalogData.models.filter(function(x) { return String(x.Model_ID) === id; })[0];
+    if (m) { openModal(m); opened(); return; }
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(function(r) { if (r && r.status === "success" && r.model) openModal(r.model); opened(); })
+        .withFailureHandler(opened).apiGetSharedModel(id);
+    }
+  }
+  /* ===== المختارات: لينك فيه كذا موديل (اتجمعوا من الأدمن) بيفتح شماعة فيها الموديلات دي بس ===== */
+  var pendingPick = null, handledPick = "";
+  function openPick(ids, to) {
+    var list = (Array.isArray(ids) ? ids : String(ids || "").split(/[.,\s]+/))
+      .map(function(x) { return String(x || "").trim(); })
+      .filter(function(x) { return /^[A-Za-z0-9_-]{2,30}$/.test(x); }).slice(0, 30);
+    to = String(to || "").trim().slice(0, 60);
+    if (!list.length) return;
+    var key = list.join(".") + "|" + to;
+    if (key === handledPick) return;
+    if (!showroomReady) { pendingPick = { ids: list, to: to }; return; }
+    handledPick = key; pendingPick = null;
+    var found = {}, missing = [];
+    list.forEach(function(id) {
+      var m = catalogData.models.filter(function(x) { return String(x.Model_ID) === id; })[0];
+      if (m) found[id] = m; else missing.push(id);
+    });
+    var left = missing.length;
+    function show() {
+      var models = list.map(function(id) { return found[id]; }).filter(Boolean);
+      try { if (window.top !== window) window.top.postMessage({ jg: "pickOpened" }, "*"); } catch (e) {}
+      if (!models.length) return;
+      closeAllModels(); if (currentModel) closeModal();
+      activeClientSession = { id: "", name: to ? "مختارات لـ " + to : "موديلات مختارة لك", models: models, isPick: true, to: to };
+      document.getElementById("arrowRight").style.display = "none"; document.getElementById("arrowLeft").style.display = "none";
+      document.getElementById("btnOpenLogin").style.display = "none"; document.getElementById("btnBackPublic").style.display = "inline-block";
+      renderWallsBar(); renderRackIntoPanel(activePanel, { Rack_ID: "__PICK__", Rack_Name: activeClientSession.name }, models);
+    }
+    if (!left) { show(); return; }
+    missing.forEach(function(id) {
+      google.script.run
+        .withSuccessHandler(function(r) { if (r && r.status === "success" && r.model) found[id] = r.model; if (--left === 0) show(); })
+        .withFailureHandler(function() { if (--left === 0) show(); })
+        .apiGetSharedModel(id);
+    });
+  }
+  function askOnWhatsApp() {
+    if (!currentModel) return;
+    var lines = [
+      "السلام عليكم، أنا مهتم بالموديل ده من صالة عرض جوكي جروب:",
+      "الموديل: " + currentModel.Model_Name,
+      "الكود: " + currentModel.Model_ID
+    ];
+    if (activeClientSession && !activeClientSession.isPick) lines.push("العميل: " + activeClientSession.name + " (" + activeClientSession.id + ")");
+    else if (activeClientSession && activeClientSession.to) lines.push("من المختارات اللي اتبعتت لـ: " + activeClientSession.to);
+    lines.push("اللينك: " + modelShareUrl(currentModel));
+    lines.push("ممكن التفاصيل والسعر؟");
+    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  }
+  function closeModal() { stopSpin(); resetZoom(); setZoomHint(false); document.getElementById("modelModal").classList.remove("open"); }
+  function resetZoom() { mobileZoomed = false; zoomStage.classList.remove("zoomed"); try { setZoomHint(false); } catch (e) {} modalImg.style.transformOrigin = "50% 50%"; modalImg.style.transform = "scale(1)"; }
+  function applyZoomAt(clientX, clientY) {
+    var rect = zoomStage.getBoundingClientRect();
+    modalImg.style.transformOrigin = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)) + "% " + Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)) + "%";
+    modalImg.style.transform = "scale(2.25)"; zoomStage.classList.add("zoomed");
+  }
+  zoomStage.addEventListener("mousemove", function(e) { if (window.innerWidth > 768 && modalImg.src && !zoomStage.classList.contains("spinning")) applyZoomAt(e.clientX, e.clientY); });
+  zoomStage.addEventListener("mouseleave", function() { if (window.innerWidth > 768) resetZoom(); });
+  /* الموبايل: دوسة تكبّر، وبعدها حرّك صباعك على الصورة تتفرج على الخامة، ودوسة تانية ترجّعها */
+  var zoomTouch = null, zoomMoved = false;
+  function setZoomHint(z) {
+    if (window.innerWidth > 768) return;
+    document.getElementById("zoomHint").textContent = z ? "حرّك صباعك على الصورة · دوسة تانية للرجوع" : "اضغط على الصورة لتكبير الخامة 🔍";
+  }
+  zoomStage.addEventListener("touchstart", function(e) {
+    if (!mobileZoomed || !e.touches.length) return;
+    zoomTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; zoomMoved = false;
+  }, { passive: true });
+  zoomStage.addEventListener("touchmove", function(e) {
+    if (!mobileZoomed || !e.touches.length) return;
+    e.preventDefault();
+    var t = e.touches[0];
+    if (zoomTouch && Math.abs(t.clientX - zoomTouch.x) + Math.abs(t.clientY - zoomTouch.y) > 8) zoomMoved = true;
+    modalImg.style.transition = "none";
+    applyZoomAt(t.clientX, t.clientY);
+  }, { passive: false });
+  zoomStage.addEventListener("touchend", function() { modalImg.style.transition = ""; });
+  zoomStage.addEventListener("click", function(e) {
+    if (zoomStage.classList.contains("spinning")) { stopSpin(); modalImg.style.transform = "scale(1)"; return; }
+    if (window.innerWidth > 768 || !modalImg.src) return;
+    if (zoomMoved) { zoomMoved = false; return; }   // كان بيحرك الصورة، مش بيقفل
+    if (mobileZoomed) { resetZoom(); setZoomHint(false); }
+    else { mobileZoomed = true; applyZoomAt(e.clientX, e.clientY); setZoomHint(true); }
+  });
+  document.addEventListener("keydown", function(e) { if (e.key === "ArrowLeft") turnWall(1); if (e.key === "ArrowRight") turnWall(-1); if (e.key === "Escape") { closeModal(); closeClientLogin(); } });
+  var touchStartX = 0, touchRailEl = null, touchRailScrollStart = 0;
+  viewport.addEventListener("touchstart", function(e) { touchStartX = e.changedTouches[0].screenX; touchRailEl = e.target.closest ? e.target.closest(".garments-rail-zone") : null; touchRailScrollStart = touchRailEl ? touchRailEl.scrollLeft : 0; }, { passive: true });
+  viewport.addEventListener("touchend", function(e) { if (touchRailEl && Math.abs(touchRailEl.scrollLeft - touchRailScrollStart) > 10) return; var diff = e.changedTouches[0].screenX - touchStartX; if (Math.abs(diff) > 70) { if (diff > 0) turnWall(1); else turnWall(-1); } }, { passive: true });
+  window.onload = startApp;
+</script>
+</body>
+</html>

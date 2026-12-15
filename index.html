@@ -741,9 +741,10 @@
     @keyframes jgspin { to { transform: rotate(360deg); } }
 
     /* لينك موديل على الموبايل: الصالة تفتح بملء الشاشة والموديل قدام العميل على طول */
-    .showroom-frame-box.sr-focus { position: fixed !important; inset: 0; z-index: 9990; width: 100vw; height: 100vh; height: 100dvh;
+    .showroom-frame-box.sr-focus { position: fixed !important; inset: 48px 0 0 0; z-index: 9990; width: 100vw; height: calc(100vh - 48px); height: calc(100dvh - 48px);
       min-height: 0; aspect-ratio: auto; border-radius: 0; border: 0; margin: 0; }
     body.sr-focus-on { overflow: hidden; }
+    body.sr-focus-on::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 9991; background: #0d1724; border-bottom: 1px solid rgba(245,221,169,0.18); }
     .sr-focus-close { display: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9995; background: rgba(13,23,36,0.92);
       color: #f5f2eb; border: 1px solid rgba(245,221,169,0.35); border-radius: 50px; padding: 8px 14px; font-weight: 900;
       font-size: 0.85rem; font-family: inherit; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
@@ -1150,7 +1151,7 @@
 
       <div class="showroom-frame-box" id="showroomFrameBox">
         <iframe
-          src="https://script.google.com/macros/s/AKfycbwkLd5qQw5PXegelQRANzgR-SS_O6SYJoofiFrAZXeDw7eclZV5e3UV5hKhV62RZ4tNSg/exec"
+          src="/showroom/"
           title="Jockey Group Virtual Showroom"
           allow="fullscreen; clipboard-write; web-share"
           loading="lazy">
@@ -1620,9 +1621,18 @@
     /* ===== لينك مشاركة موديل: ?model=MOD-115 بيفتح الصالة على الموديل ده ===== */
     (function() {
       var m = /[?&]model=([^&#]+)/.exec(location.search);
-      if (!m) return;
-      var id = decodeURIComponent(m[1]).trim();
-      if (!/^[A-Za-z0-9_-]{2,30}$/.test(id)) return;
+      var pk = /[?&]pick=([^&#]+)/.exec(location.search);
+      var id = '', pick = null;
+      if (m) {
+        id = decodeURIComponent(m[1]).trim();
+        if (!/^[A-Za-z0-9_-]{2,30}$/.test(id)) return;
+      } else if (pk) {
+        var ids = decodeURIComponent(pk[1]).split(/[.,\s]+/).filter(function(x) { return /^[A-Za-z0-9_-]{2,30}$/.test(x); }).slice(0, 30);
+        if (!ids.length) return;
+        var t = /[?&]to=([^&#]+)/.exec(location.search), to = '';
+        try { to = t ? decodeURIComponent(t[1].replace(/\+/g, ' ')).slice(0, 60) : ''; } catch (e) {}
+        pick = { jg: 'pick', ids: ids, to: to };
+      } else return;
       var f = document.querySelector('#showroomFrameBox iframe');
       if (f) f.loading = 'eager';   // نبدأ تحميل الصالة فوراً
       try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -1647,8 +1657,8 @@
           toShowroom();
           window.addEventListener('load', function() { setTimeout(toShowroom, 50); });
         }
-        siteToast('<span class="spin"></span> جاري فتح الموديل…', 20000);
-        var msg = { jg: 'model', id: id };
+        siteToast('<span class="spin"></span> ' + (pick ? 'جاري فتح المختارات…' : 'جاري فتح الموديل…'), 20000);
+        var msg = pick || { jg: 'model', id: id };
         [300, 1000, 2000, 3500, 5000, 7000, 9500, 12000, 16000].forEach(function(t) { setTimeout(function() { postToShowroom(msg); }, t); });
       }
       if (document.readyState !== 'loading') go(); else document.addEventListener('DOMContentLoaded', go);
@@ -1665,9 +1675,9 @@
     window.addEventListener('message', function(e) {
       var d = e.data;
       if (!d || typeof d !== 'object') return;
-      if (d.jg === 'modelOpened') { hideSiteToast(); return; }
+      if (d.jg === 'modelOpened' || d.jg === 'pickOpened') { hideSiteToast(); return; }
       if (d.jg !== 'share') return;
-      if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(String(e.origin || ''))) return;
+      if (e.origin !== location.origin && !/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(String(e.origin || ''))) return;
       var url = String(d.url || '');
       if (url.indexOf(location.origin + '/') !== 0 && url.indexOf('https://jockey-group.vercel.app/') !== 0) return;
       postToShowroom({ jg: 'shareAck' });
