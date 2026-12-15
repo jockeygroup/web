@@ -739,6 +739,15 @@
     #siteToast .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(245,242,235,0.3); border-top-color: #e6c068;
       border-radius: 50%; vertical-align: -2px; margin-left: 6px; animation: jgspin 0.8s linear infinite; }
     @keyframes jgspin { to { transform: rotate(360deg); } }
+
+    /* لينك موديل على الموبايل: الصالة تفتح بملء الشاشة والموديل قدام العميل على طول */
+    .showroom-frame-box.sr-focus { position: fixed !important; inset: 0; z-index: 9990; width: 100vw; height: 100vh; height: 100dvh;
+      min-height: 0; aspect-ratio: auto; border-radius: 0; border: 0; margin: 0; }
+    body.sr-focus-on { overflow: hidden; }
+    .sr-focus-close { display: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9995; background: rgba(13,23,36,0.92);
+      color: #f5f2eb; border: 1px solid rgba(245,221,169,0.35); border-radius: 50px; padding: 8px 14px; font-weight: 900;
+      font-size: 0.85rem; font-family: inherit; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
+    body.sr-focus-on .sr-focus-close { display: block; }
     /* ===== نموذج طلب عرض سعر ===== */
     .quote-card {
       max-width: 780px;
@@ -1616,10 +1625,29 @@
       if (!/^[A-Za-z0-9_-]{2,30}$/.test(id)) return;
       var f = document.querySelector('#showroomFrameBox iframe');
       if (f) f.loading = 'eager';   // نبدأ تحميل الصالة فوراً
-      function go() {
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      var mobile = window.innerWidth <= 820;
+      function toShowroom() {
         var sec = document.getElementById('showroom');
-        if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
-        siteToast('<span class="spin"></span> جاري فتح الموديل في صالة العرض…', 20000);
+        if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.pageYOffset, behavior: 'instant' });
+      }
+      function go() {
+        if (mobile) {
+          // الموبايل: الصالة بملء الشاشة، وزرار يرجّع للموقع
+          var box = document.getElementById('showroomFrameBox');
+          box.classList.add('sr-focus'); document.body.classList.add('sr-focus-on');
+          var b = document.createElement('button');
+          b.className = 'sr-focus-close'; b.type = 'button'; b.textContent = 'رجوع للموقع ↩';
+          b.onclick = function() {
+            box.classList.remove('sr-focus'); document.body.classList.remove('sr-focus-on'); b.remove();
+            toShowroom();
+          };
+          document.body.appendChild(b);
+        } else {
+          toShowroom();
+          window.addEventListener('load', function() { setTimeout(toShowroom, 50); });
+        }
+        siteToast('<span class="spin"></span> جاري فتح الموديل…', 20000);
         var msg = { jg: 'model', id: id };
         [300, 1000, 2000, 3500, 5000, 7000, 9500, 12000, 16000].forEach(function(t) { setTimeout(function() { postToShowroom(msg); }, t); });
       }
@@ -1809,7 +1837,11 @@
     }
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeVideo(); });
 
-    fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() {
+    // أسرع: نسخة متخزنة على Vercel، ولو مش متاحة نروح لجوجل مباشرة
+    fetch('/api/home').then(function(r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function(d) { if (!d || d.status !== 'success') throw 0; return d; })
+      .catch(function() { return fetch(HOME_API).then(function(r) { return r.json(); }); })
+      .then(renderHome).catch(function() {
       gotHero(null);
       ['projects', 'guide'].forEach(function(id) { var e = document.getElementById(id); if (e && !e.classList.contains('ready')) e.classList.add('empty'); });
     });
