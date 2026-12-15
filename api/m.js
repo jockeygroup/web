@@ -7,9 +7,20 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// البرامج اللي بتقرا المعاينة (واتساب، فيسبوك، تليجرام...)؛ أي حد تاني إنسان، فبنحوّله على طول من غير ما نستنى جوجل
+const BOTS = /whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|pinterest|googlebot|bingbot|applebot|embedly|vkshare|viber|snapchat|redditbot|bot|crawler|spider|preview/i;
+
 module.exports = async function handler(req, res) {
   const raw = String((req.query && req.query.id) || '');
   const id = raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30);
+  const ua = String((req.headers && req.headers['user-agent']) || '');
+  if (id && ua && !BOTS.test(ua)) {
+    res.statusCode = 302;
+    res.setHeader('Location', '/?model=' + encodeURIComponent(id));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.end('');
+    return;
+  }
   let title = 'جوكي جروب لليونيفورم | Jockey Group Uniform';
   let desc = 'يونيفورم مكانك عندنا. شوف الموديل في صالة العرض واطلب عرض سعر.';
   let img = SITE + '/images/og-image.jpg';

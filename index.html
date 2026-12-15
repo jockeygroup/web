@@ -732,6 +732,9 @@
       transition: 0.25s; max-width: 92vw; text-align: center; }
     #siteToast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
     #siteToast a { color: #4ade80; font-weight: 900; }
+    #siteToast .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(245,242,235,0.3); border-top-color: #e6c068;
+      border-radius: 50%; vertical-align: -2px; margin-left: 6px; animation: jgspin 0.8s linear infinite; }
+    @keyframes jgspin { to { transform: rotate(360deg); } }
     /* ===== نموذج طلب عرض سعر ===== */
     .quote-card {
       max-width: 780px;
@@ -1597,27 +1600,31 @@
       if (!m) return;
       var id = decodeURIComponent(m[1]).trim();
       if (!/^[A-Za-z0-9_-]{2,30}$/.test(id)) return;
+      var f = document.querySelector('#showroomFrameBox iframe');
+      if (f) f.loading = 'eager';   // نبدأ تحميل الصالة فوراً
       function go() {
         var sec = document.getElementById('showroom');
         if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
-        var f = document.querySelector('#showroomFrameBox iframe');
-        if (f) f.loading = 'eager';
+        siteToast('<span class="spin"></span> جاري فتح الموديل في صالة العرض…', 20000);
         var msg = { jg: 'model', id: id };
-        [500, 1500, 3000, 5000, 8000, 12000].forEach(function(t) { setTimeout(function() { postToShowroom(msg); }, t); });
+        [300, 1000, 2000, 3500, 5000, 7000, 9500, 12000, 16000].forEach(function(t) { setTimeout(function() { postToShowroom(msg); }, t); });
       }
-      if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+      if (document.readyState !== 'loading') go(); else document.addEventListener('DOMContentLoaded', go);
     })();
 
     /* زرار "شارك الموديل" جوه الصالة: الموبايل يفتح قايمة المشاركة، والكمبيوتر ينسخ اللينك */
-    function siteToast(html) {
+    function siteToast(html, ms) {
       var t = document.getElementById('siteToast');
       if (!t) { t = document.createElement('div'); t.id = 'siteToast'; document.body.appendChild(t); }
       t.innerHTML = html; t.className = 'show';
-      clearTimeout(siteToast._t); siteToast._t = setTimeout(function() { t.className = ''; }, 6000);
+      clearTimeout(siteToast._t); siteToast._t = setTimeout(function() { t.className = ''; }, ms || 6000);
     }
+    function hideSiteToast() { var t = document.getElementById('siteToast'); if (t) t.className = ''; }
     window.addEventListener('message', function(e) {
       var d = e.data;
-      if (!d || typeof d !== 'object' || d.jg !== 'share') return;
+      if (!d || typeof d !== 'object') return;
+      if (d.jg === 'modelOpened') { hideSiteToast(); return; }
+      if (d.jg !== 'share') return;
       if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(String(e.origin || ''))) return;
       var url = String(d.url || '');
       if (url.indexOf(location.origin + '/') !== 0 && url.indexOf('https://jockey-group.vercel.app/') !== 0) return;
