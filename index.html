@@ -579,7 +579,11 @@
     .btn-outline:hover { background: rgba(168, 36, 52, 0.2); border-color: var(--burgundy-glow); transform: translateY(-2px); }
 
     /* ===== الأقسام العامة ===== */
-    section { padding: clamp(56px, 8vw, 92px) clamp(18px, 5vw, 56px); }
+    section { padding: clamp(44px, 6vw, 76px) clamp(18px, 5vw, 56px); }
+    /* الأقسام الغامقة ورا بعض: مسافة أقل بينهم علشان مايبانش فراغ */
+    #showroom, #guide { padding-top: clamp(26px, 3.5vw, 40px); }
+    .projects-section { padding-bottom: clamp(26px, 3.5vw, 44px); }
+    .showroom-section { padding-bottom: clamp(30px, 4vw, 52px); }
     .container { max-width: 1220px; margin: 0 auto; }
     .section-head { text-align: center; margin-bottom: 38px; }
     .section-head small {
@@ -881,9 +885,19 @@
     .projects-section {
       background: linear-gradient(180deg, #0A121D 0%, var(--navy-deep) 100%);
       border-top: 1px solid rgba(168, 36, 52, 0.35);
-      display: none;
     }
-    .projects-section.ready { display: block; }
+    .projects-section.empty { display: none; }
+    /* أماكن محجوزة بتلمع لحد ما الفيديوهات توصل (بدل ما الصفحة تتنطط) */
+    .sk { position: relative; overflow: hidden; background: rgba(245,242,235,0.06); border-radius: 16px; }
+    .sk::after { content: ""; position: absolute; inset: 0; transform: translateX(100%);
+      background: linear-gradient(90deg, transparent, rgba(245,242,235,0.08), transparent); animation: skMove 1.3s infinite; }
+    @keyframes skMove { to { transform: translateX(-100%); } }
+    .sk-card { flex: 0 0 clamp(280px, 31%, 390px); height: 330px; }
+    @media (max-width: 680px) { .sk-card { flex-basis: 84%; height: 300px; } }
+    .sk-short { flex: 0 0 auto; width: 170px; aspect-ratio: 9 / 16; }
+    @media (max-width: 680px) { .sk-short { width: 42vw; } }
+    .sk-stat { height: 92px; }
+    .shorts-wrap:has(.sk) .shorts-nav { display: none !important; }
     .stats-strip {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px;
       max-width: 980px; margin: 0 auto 38px;
@@ -930,8 +944,8 @@
     .project-meta { font-size: 0.82rem; font-weight: 700; color: var(--burgundy-glow); margin-bottom: 6px; }
     .project-body p { font-size: 0.88rem; color: rgba(245,242,235,0.72); line-height: 1.65;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .shorts-block { display: none; margin-top: 40px; }
-    .shorts-block.ready { display: block; }
+    .shorts-block { margin-top: 40px; }
+    .shorts-block.empty { display: none; }
     .shorts-title { font-size: 1.25rem; font-weight: 900; color: var(--linen); margin-bottom: 16px; text-align: center; }
     .shorts-title::after { content: ""; display: block; width: 46px; height: 3px; background: var(--burgundy-glow); border-radius: 3px; margin: 8px auto 0; }
     .shorts-wrap { position: relative; }
@@ -960,8 +974,8 @@
       .shorts-nav { width: 34px; height: 34px; font-size: 0.85rem; background: rgba(13,23,36,0.9); }
       .shorts-nav.prev { right: 2px; } .shorts-nav.next { left: 2px; }
     }
-    .guide-section { display: none; background: var(--navy-deep); border-top: 1px solid rgba(168,36,52,0.28); }
-    .guide-section.ready { display: block; }
+    .guide-section { background: var(--navy-deep); border-top: 1px solid rgba(168,36,52,0.28); }
+    .guide-section.empty { display: none; }
     .video-lightbox.vertical .vl-frame { width: auto; height: min(86vh, 760px); aspect-ratio: 9 / 16; }
     .video-lightbox {
       position: fixed; inset: 0; z-index: 300; background: rgba(5,10,17,0.92); backdrop-filter: blur(8px);
@@ -1076,10 +1090,10 @@
         <h2>مناقصات وتوريدات نفّذناها</h2>
         <p>نماذج من شغلنا مع الجهات والشركات الكبيرة — من التصميم لحد التسليم</p>
       </div>
-      <div class="stats-strip" id="statsStrip"></div>
+      <div class="stats-strip" id="statsStrip"><div class="sk sk-stat"></div><div class="sk sk-stat"></div><div class="sk sk-stat"></div><div class="sk sk-stat"></div></div>
       <div class="shorts-wrap">
         <button class="shorts-nav prev" onclick="scrollRow('projectsGrid', 1)" aria-label="السابق">❯</button>
-        <div class="projects-grid" id="projectsGrid"></div>
+        <div class="projects-grid" id="projectsGrid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
         <button class="shorts-nav next" onclick="scrollRow('projectsGrid', -1)" aria-label="التالي">❮</button>
       </div>
       <div class="yt-more"><a class="yt-btn" href="https://www.youtube.com/playlist?list=PLSwqchdHtXFk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg> شوف كل مشاريعنا على يوتيوب</a></div>
@@ -1087,7 +1101,7 @@
         <h3 class="shorts-title">لقطات من مشاريعنا</h3>
         <div class="shorts-wrap">
           <button class="shorts-nav prev" onclick="scrollRow('shortsRow', 1)" aria-label="السابق">❯</button>
-          <div class="shorts-row" id="shortsRow"></div>
+          <div class="shorts-row" id="shortsRow"><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div></div>
           <button class="shorts-nav next" onclick="scrollRow('shortsRow', -1)" aria-label="التالي">❮</button>
         </div>
         <div class="yt-more"><a class="yt-btn" href="https://www.youtube.com/playlist?list=PLFtreqDmEpqw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg> شوف كل اللقطات على يوتيوب</a></div>
@@ -1146,7 +1160,7 @@
       </div>
       <div class="shorts-wrap">
         <button class="shorts-nav prev" onclick="scrollRow('guideRow', 1)" aria-label="السابق">❯</button>
-        <div class="shorts-row" id="guideRow"></div>
+        <div class="shorts-row" id="guideRow"><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div></div>
         <button class="shorts-nav next" onclick="scrollRow('guideRow', -1)" aria-label="التالي">❮</button>
       </div>
       <div class="yt-more"><a class="yt-btn" href="https://www.youtube.com/playlist?list=PLefF3VELrY1A" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg> شوف كل فيديوهات الدليل على يوتيوب</a></div>
@@ -1659,7 +1673,11 @@
         document.getElementById('guide').classList.add('ready');
         document.getElementById('navGuide').style.display = '';
       });
-      if (!projects.length && !shorts.length && !stats.length) return;
+      else document.getElementById('guide').classList.add('empty');
+      if (!shorts.length) document.getElementById('shortsBlock').classList.add('empty');
+      if (!stats.length) document.getElementById('statsStrip').style.display = 'none';
+      if (!projects.length) { var pg = document.getElementById('projectsGrid'); pg.innerHTML = ''; pg.parentNode.style.display = 'none'; }
+      if (!projects.length && !shorts.length && !stats.length) { document.getElementById('projects').classList.add('empty'); return; }
       if (shorts.length) renderShortRow('shortsRow', shorts, function() { document.getElementById('shortsBlock').classList.add('ready'); });
       document.getElementById('statsStrip').innerHTML = stats.map(function(s) {
         var v = String(s.value || '').replace(/\d{5,}/, function(n) { return Number(n).toLocaleString('en-US'); });
@@ -1791,7 +1809,10 @@
     }
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeVideo(); });
 
-    fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() { gotHero(null); });
+    fetch(HOME_API).then(function(r) { return r.json(); }).then(renderHome).catch(function() {
+      gotHero(null);
+      ['projects', 'guide'].forEach(function(id) { var e = document.getElementById(id); if (e && !e.classList.contains('ready')) e.classList.add('empty'); });
+    });
 
     // ===== أيقونات السوشيال: غيّر اللينكات من هنا (اللي فاضي مش بيظهر) =====
     var SOCIAL_LINKS = {
