@@ -5,6 +5,10 @@
       "destination": "/api/m?id=:id"
     },
     {
+      "source": "/b/:id",
+      "destination": "/api/b?id=:id"
+    },
+    {
       "source": "/p/:ids",
       "destination": "/api/p?ids=:ids"
     },
