@@ -6,7 +6,7 @@
     },
     {
       "source": "/b/:id",
-      "destination": "/api/b?id=:id"
+      "destination": "/api/m?id=:id&kind=book"
     },
     {
       "source": "/p/:ids",
