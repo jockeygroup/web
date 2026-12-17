@@ -1062,7 +1062,7 @@
 
         <!-- القطع الـ 4 (بتتعامل تلقائياً مع jpg أو png وبتفرغ الخلفية البيضاء بدون أي مربع خطأ) -->
         <div class="carousel-item" data-index="0" onclick="focusPiece(0)">
-          <img data-base="images/hero-piece" alt="جاكيت شيف جوكي جروب" />
+          <img data-base="images/piece-3" alt="قميص شركات جوكي جروب" />
         </div>
         <div class="carousel-item" data-index="1" onclick="focusPiece(1)">
           <img data-base="images/piece-2" alt="إبرون باريستا جوكي جروب" />
@@ -1456,6 +1456,7 @@
       var idx = 0;
 
       function tryNext() {
+        if (imgEl.getAttribute('data-live')) return;
         if (idx >= exts.length) {
           // لو الصورة لسه ماترفعتش نخفي الكارت بتاعها بشياكة
           imgEl.parentElement.style.display = 'none';
@@ -1463,6 +1464,7 @@
         }
         var probe = new Image();
         probe.onload = function() {
+          if (imgEl.getAttribute('data-live')) return;   // قطع الشوروم وصلت خلاص، مانرجعش للاحتياطي
           imgEl.onload = function() { cutoutWhiteBg(imgEl); };
           imgEl.src = probe.src;
           if (imgEl.complete && imgEl.naturalWidth > 0) cutoutWhiteBg(imgEl);
@@ -1475,18 +1477,26 @@
 
     // صور الواجهة: بتيجي من صالة العرض (أكتر موديلين اتشافوا + أحدث موديلين، أو اللي اخترتهم من الأدمن)
     // ولو مفيش نت/بيانات بنرجع للصور الثابتة اللي في فولدر images
-    var heroApplied = false;
+    var heroMode = '';   // '' = لسه، 'static' = الصور الاحتياطية، 'live' = قطع الشوروم
     function loadStaticPiece(imgEl) { smartLoadPiece(imgEl); }
     function applyHero(list) {
-      if (heroApplied) return;
-      heroApplied = true;
       var imgs = document.querySelectorAll('.carousel-item img');
       var ok = list && list.length === imgs.length;
+      if (!ok) {                       // الاحتياطي بيظهر بس لو مفيش حاجة ظاهرة
+        if (heroMode) return;
+        heroMode = 'static';
+        Array.prototype.forEach.call(imgs, loadStaticPiece);
+        return;
+      }
+      if (heroMode === 'live') return;
+      heroMode = 'live';               // قطع الشوروم بتحل محل الاحتياطي حتى لو وصلت متأخر
       Array.prototype.forEach.call(imgs, function(imgEl, i) {
-        if (!ok || !list[i] || !list[i].img) { loadStaticPiece(imgEl); return; }
+        if (!list[i] || !list[i].img) { if (!imgEl.getAttribute('src')) loadStaticPiece(imgEl); return; }
         imgEl.setAttribute('referrerpolicy', 'no-referrer');
+        imgEl.setAttribute('data-live', '1');
+        imgEl.parentElement.style.display = '';
         imgEl.onload = function() { imgEl.classList.add('ready'); };
-        imgEl.onerror = function() { imgEl.onerror = null; imgEl.onload = null; loadStaticPiece(imgEl); };
+        imgEl.onerror = function() { imgEl.onerror = null; imgEl.onload = null; imgEl.removeAttribute('data-live'); loadStaticPiece(imgEl); };
         if (list[i].name) imgEl.alt = list[i].name + ' - جوكي جروب';
         imgEl.src = list[i].img;
       });
@@ -1494,7 +1504,7 @@
     var heroCache = null;
     try { heroCache = JSON.parse(localStorage.getItem('jg_hero') || 'null'); } catch (e) {}
     if (heroCache && heroCache.length === 4) applyHero(heroCache);
-    else setTimeout(function() { applyHero(null); }, 2500);
+    else setTimeout(function() { applyHero(null); }, 8000);
     function gotHero(list) {
       try {
         if (list && list.length === 4) localStorage.setItem('jg_hero', JSON.stringify(list));
