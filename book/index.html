@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجوزات المدارس والفعاليات | جوكي جروب لليونيفورم</title>
+  <meta name="description" content="حجز يونيفورم المدارس والحفلات والفعاليات من جوكي جروب لليونيفورم: اختار المقاس واحجز في دقيقة." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Jockey Group Uniform" />
+  <meta property="og:title" content="حجوزات المدارس والفعاليات | جوكي جروب لليونيفورم" />
+  <meta property="og:description" content="اختار المقاس واحجز قطعتك في دقيقة، والتأكيد على الواتساب." />
+  <meta property="og:image" content="https://jockey-group.vercel.app/images/og-image.jpg" />
+  <link rel="icon" href="/favicon-32x32.png" />
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy: #162436; --navy-deep: #0D1724; --linen: #F5F2EB; --burgundy: #8B1E2B; --burgundy-bright: #A82434;
+      --gold: #F5DDA9; --gold-deep: #C88B28; --green: #16A34A; --muted: #94A3B8; --line: rgba(245,221,169,0.16); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: #0A121D; color: var(--linen); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line); background: var(--navy-deep); position: sticky; top: 0; z-index: 10; }
+    nav .brand { font-weight: 900; letter-spacing: 1px; text-decoration: none; font-size: 1.05rem; }
+    nav .brand b { color: var(--burgundy-bright); }
+    nav .back { text-decoration: none; font-size: 0.85rem; font-weight: 700; color: var(--gold); }
+    main { width: min(1100px, 100%); margin: 0 auto; padding: clamp(18px, 4vw, 36px) clamp(14px, 4vw, 28px) 60px; flex: 1; }
+    .hero { text-align: center; margin-bottom: 26px; }
+    .hero small { color: var(--gold); font-weight: 900; letter-spacing: 1px; }
+    .hero h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 900; margin: 6px 0; }
+    .hero p { color: #CBD5E1; max-width: 620px; margin: 0 auto; line-height: 1.9; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .card { background: linear-gradient(180deg, #13213A, #0F1A2C); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; cursor: pointer; transition: transform .25s, border-color .25s; text-decoration: none; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-4px); border-color: rgba(245,221,169,0.45); }
+    .card .img { aspect-ratio: 4/5; display: flex; align-items: center; justify-content: center; padding: 14px; background: radial-gradient(ellipse at 50% 30%, rgba(245,221,169,0.12), transparent 70%); position: relative; }
+    .card .img img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.45)); }
+    .card .logo { position: absolute; top: 10px; right: 10px; width: 46px; height: 46px; border-radius: 12px; background: #fff; padding: 4px; object-fit: contain; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card h2 { font-size: 1.05rem; font-weight: 900; }
+    .card .sub { color: var(--muted); font-size: 0.82rem; }
+    .card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px; }
+    .price { color: var(--gold); font-weight: 900; }
+    .pill { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 50px; background: rgba(22,163,74,0.15); color: #86EFAC; border: 1px solid rgba(22,163,74,0.4); }
+    .pill.off { background: rgba(148,163,184,0.15); color: #CBD5E1; border-color: rgba(148,163,184,0.4); }
+    .card.closed { opacity: 0.6; }
+    .card.closed .img img { filter: grayscale(0.6) drop-shadow(0 14px 14px rgba(0,0,0,0.45)); }
+    .closed-box { margin-top: 18px; background: #101C30; border: 1px solid var(--line); border-radius: 20px; padding: 18px; text-align: center; }
+    .closed-btn { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: #374151; color: #D1D5DB; font-size: 1.05rem; font-weight: 900; cursor: not-allowed; }
+    .pill.warn { background: rgba(200,139,40,0.15); color: var(--gold); border-color: rgba(200,139,40,0.45); }
+    .empty, .loading { text-align: center; color: var(--muted); padding: 50px 10px; line-height: 2; }
+    .sk { background: linear-gradient(90deg, #13213A 25%, #1B2B47 50%, #13213A 75%); background-size: 200% 100%; animation: sk 1.3s infinite; border-radius: 18px; height: 360px; }
+    @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    /* صفحة الصنف */
+    .item { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 4vw, 40px); align-items: start; }
+    @media (max-width: 820px) { .item { grid-template-columns: 1fr; } }
+    .gallery { background: radial-gradient(ellipse at 50% 30%, rgba(245,221,169,0.12), transparent 70%), #0F1A2C; border: 1px solid var(--line); border-radius: 20px; padding: 16px; position: sticky; top: 76px; }
+    @media (max-width: 820px) { .gallery { position: static; } }
+    .gallery .main { aspect-ratio: 4/5; display: flex; align-items: center; justify-content: center; }
+    .gallery .main img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 16px 16px rgba(0,0,0,0.5)); }
+    .views { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+    .views button { background: transparent; color: var(--linen); border: 1px solid var(--line); border-radius: 50px; padding: 6px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .views button.on { background: var(--burgundy); border-color: var(--burgundy); }
+    .views button:disabled { opacity: .35; cursor: default; }
+    .info .head { display: flex; gap: 12px; align-items: center; }
+    .info .head img { width: 64px; height: 64px; border-radius: 14px; background: #fff; padding: 5px; object-fit: contain; }
+    .info h1 { font-size: clamp(1.4rem, 3.6vw, 1.9rem); font-weight: 900; line-height: 1.4; }
+    .info .model { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .fact { background: #13213A; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+    .fact small { color: var(--muted); font-weight: 700; font-size: 0.75rem; display: block; }
+    .fact b { font-size: 1.05rem; }
+    .fact.gold b { color: var(--gold); }
+    .desc { color: #CBD5E1; line-height: 1.9; font-size: 0.92rem; white-space: pre-line; max-height: 7.6em; overflow: hidden; position: relative; }
+    .desc.open { max-height: none; }
+    .more { background: none; border: 0; color: var(--gold); font-weight: 800; cursor: pointer; margin-top: 4px; font-size: 0.85rem; }
+    form { margin-top: 18px; background: #101C30; border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+    form h3 { font-size: 1.05rem; font-weight: 900; margin-bottom: 10px; }
+    .sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+    .srow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .srow select { flex: 1; min-width: 0; background: #0D1724; border: 1.5px solid var(--line); border-radius: 12px; color: var(--linen); padding: 11px 10px; font-size: 1rem; font-family: inherit; font-weight: 800; }
+    .srow .stepper { margin: 0; background: #13213A; border: 1px solid var(--line); border-radius: 12px; padding: 4px 6px; }
+    .srow .del { background: transparent; border: 0; color: #FCA5A5; font-size: 1.1rem; font-weight: 900; cursor: pointer; padding: 6px; }
+    .add-row { background: transparent; border: 1.5px dashed rgba(245,221,169,0.4); color: var(--gold); border-radius: 12px; padding: 9px 14px; font-weight: 800; font-family: inherit; cursor: pointer; width: 100%; }
+    .size { background: #13213A; border: 1.5px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; transition: border-color .2s; }
+    .size.on { border-color: var(--green); background: rgba(22,163,74,0.1); }
+    .size .lbl { font-weight: 900; font-size: 1rem; }
+    .stepper { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+    .stepper button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: #0D1724; color: var(--linen); font-size: 1.1rem; font-weight: 900; cursor: pointer; line-height: 1; }
+    .stepper span { min-width: 22px; font-weight: 900; }
+    label { display: block; font-weight: 800; font-size: 0.85rem; margin: 14px 0 6px; color: #E2E8F0; }
+    input, textarea { width: 100%; background: #0D1724; border: 1.5px solid var(--line); border-radius: 12px; color: var(--linen); padding: 11px 12px; font-size: 1rem; outline: none; }
+    input:focus, textarea:focus { border-color: var(--gold-deep); }
+    textarea { min-height: 64px; resize: vertical; }
+    .summary { margin-top: 16px; background: #0D1724; border-radius: 14px; padding: 12px 14px; line-height: 2; font-size: 0.92rem; }
+    .summary b { color: var(--gold); }
+    .submit { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 14px; background: var(--green); color: #fff; font-size: 1.08rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .submit:disabled { opacity: .55; cursor: default; }
+    .submit svg { width: 22px; height: 22px; fill: currentColor; }
+    .howto { margin-top: 14px; background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.4); border-radius: 14px; padding: 12px 14px; line-height: 2; font-size: 0.9rem; color: #E2E8F0; }
+    .howto b { color: #86EFAC; }
+    .err { color: #FCA5A5; font-weight: 800; margin-top: 10px; min-height: 1.2em; font-size: 0.9rem; }
+    .note-small { color: var(--muted); font-size: 0.78rem; margin-top: 8px; line-height: 1.8; }
+    .done { text-align: center; padding: 30px 16px; }
+    .done .big { font-size: 3rem; }
+    .done h2 { font-weight: 900; margin: 8px 0; }
+    .done .no { display: inline-block; background: var(--gold); color: #1B1306; font-weight: 900; padding: 6px 16px; border-radius: 50px; margin: 8px 0 14px; font-size: 1.1rem; letter-spacing: 1px; }
+    .done p { color: #CBD5E1; line-height: 1.9; }
+    .wa-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: var(--green); color: #fff; text-decoration: none; font-weight: 900; padding: 13px 24px; border-radius: 14px; font-size: 1.05rem; }
+    .wa-btn svg { width: 22px; height: 22px; fill: currentColor; }
+    .closed { text-align: center; padding: 40px 16px; color: var(--muted); line-height: 2; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 20px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="/">JOCKEY <b>GROUP</b></a>
+    <a class="back" id="backLink" href="/portal/">بوابة العملاء والحجوزات ←</a>
+  </nav>
+  <main id="app">
+    <div class="hero"><small>الحجوزات</small><h1>حجوزات المدارس والفعاليات</h1><p>اختار القطعة والمقاس واحجز في دقيقة.<br><b style="color:var(--gold);">📲 تأكيد الحجز والدفع بيكونوا على الواتساب.</b></p></div>
+    <div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  </main>
+  <footer>© 2026 <strong>JOCKEY GROUP</strong> — جوكي جروب لليونيفورم | يونيفورم مكانك عندنا</footer>
+
+<script>
+  var WHATSAPP = "201276789476";
+  var WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 5 5.1-1.3A9.8 9.8 0 1 0 12 2.2zm4.5 11.8c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
+  var app = document.getElementById("app"), ITEMS = [], CUR = null, QTY = {};
+  function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function img(url, w) {
+    if (!url) return "";
+    var m = String(url).match(/[-\w]{25,}/);
+    return m ? "https://lh3.googleusercontent.com/d/" + m[0] + "=w" + Math.max(512, w || 700) + "-rw" : url;
+  }
+  function money(n) { n = Number(n) || 0; return n ? n.toLocaleString("ar-EG") + " جنيه" : ""; }
+  function fmtDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))) return esc(d || "");
+    var x = new Date(d + "T12:00:00");
+    return x.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function daysLeft(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))) return null;
+    return Math.ceil((new Date(d + "T23:59:59+02:00") - Date.now()) / 86400000);
+  }
+  /* سعر كل مقاس (لو المقاس مالوش سعر بياخد السعر العام) */
+  function priceOf(it, size) {
+    var sp = (it.sizePrices || []).filter(function(x) { return x.size === size; })[0];
+    return sp && sp.price ? Number(sp.price) : (Number(it.price) || 0);
+  }
+  function priceRange(it) {
+    var ps = (it.sizes || []).map(function(s) { return priceOf(it, s); }).filter(function(n) { return n > 0; });
+    if (!ps.length) return "";
+    var lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
+    return lo === hi ? money(lo) : "من " + lo.toLocaleString("ar-EG") + " لـ " + money(hi);
+  }
+  function param(k) { var m = new RegExp("[?&]" + k + "=([^&#]+)").exec(location.search); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } }
+
+  function load() {
+    fetch("/api/bookings").then(function(r) { if (!r.ok) throw 0; return r.json(); }).then(function(d) {
+      ITEMS = (d && d.items) || [];
+      if (d && /^\d{10,15}$/.test(String(d.waSite || ''))) WHATSAPP = String(d.waSite);
+      var id = param("id");
+      if (id) showItem(id); else showList();
+    }).catch(function() {
+      app.innerHTML = '<div class="closed">حصلت مشكلة في التحميل. جرّب تاني بعد شوية، أو كلّمنا على <a href="https://wa.me/' + WHATSAPP + '" style="color:var(--gold)">واتساب</a>.</div>';
+    });
+  }
+
+  function showList() {
+    document.title = "حجوزات المدارس والفعاليات | جوكي جروب لليونيفورم";
+    var html = '<div class="hero"><small>الحجوزات</small><h1>حجوزات المدارس والفعاليات</h1><p>اختار القطعة والمقاس واحجز في دقيقة.<br><b style="color:var(--gold);">📲 تأكيد الحجز والدفع بيكونوا على الواتساب.</b></p></div>';
+    if (!ITEMS.filter(function(x) { return !x.closed; }).length && !ITEMS.length) {
+      html += '<div class="empty">مفيش حجوزات مفتوحة دلوقتي.<br>لو مدرستك أو فعاليتك عايزة تفتح حجز، <a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent("أهلاً جوكي جروب، عايزين نفتح حجز يونيفورم لمدرسة/فعالية") + '" style="color:var(--gold); font-weight:900;">كلّمنا على واتساب</a> ونجهّزلكم صفحة حجز خاصة.</div>';
+    } else {
+      var sorted = ITEMS.filter(function(x) { return !x.closed; }).concat(ITEMS.filter(function(x) { return x.closed; }));
+      html += '<div class="grid">' + sorted.map(function(it) {
+        var dl = it.closed ? null : daysLeft(it.deadline);
+        return '<a class="card' + (it.closed ? ' closed' : '') + '" href="?id=' + encodeURIComponent(it.id) + '">' +
+          '<div class="img">' + (it.logo ? '<img class="logo" src="' + img(it.logo, 512) + '" alt="" referrerpolicy="no-referrer">' : '') +
+          '<img src="' + img(it.imgFront || it.imgSide, 640) + '" alt="' + esc(it.title) + '" loading="lazy" referrerpolicy="no-referrer"></div>' +
+          '<div class="body"><h2>' + esc(it.title) + '</h2><div class="sub">' + esc(it.name) + (it.fabric ? ' — ' + esc(it.fabric) : '') + '</div>' +
+          '<div class="meta"><span class="price">' + priceRange(it) + '</span>' +
+          (it.closed ? '<span class="pill off">انتهى الحجز</span>' : dl !== null ? '<span class="pill' + (dl <= 3 ? ' warn' : '') + '">' + (dl <= 0 ? 'آخر يوم النهارده' : 'باقي ' + dl + (dl === 1 ? ' يوم' : ' أيام')) + '</span>' : '<span class="pill">متاح للحجز</span>') +
+          '</div></div></a>';
+      }).join('') + '</div>';
+    }
+    app.innerHTML = html;
+  }
+
+  function showItem(id) {
+    var it = ITEMS.filter(function(x) { return x.id === id; })[0];
+    if (!it) {
+      app.innerHTML = '<div class="closed">⏳ الحجز للقطعة دي مقفول أو خلص ميعاده.<br><a href="/book/" style="color:var(--gold); font-weight:900;">شوف الحجوزات المفتوحة</a></div>';
+      return;
+    }
+    CUR = it; QTY = {};
+    document.title = it.title + " | حجز — جوكي جروب";
+    document.getElementById("backLink").href = "/book/"; document.getElementById("backLink").textContent = "كل الحجوزات ←";
+    var views = [["front", "أمامي", it.imgFront], ["side", "جانبي", it.imgSide], ["back", "خلفي", it.imgBack]];
+    var first = it.imgFront || it.imgSide || it.imgBack;
+    var dl = daysLeft(it.deadline);
+    app.innerHTML =
+      '<div class="item">' +
+        '<div class="gallery"><div class="main"><img id="mainImg" src="' + img(first, 1000) + '" alt="' + esc(it.title) + '" referrerpolicy="no-referrer"></div>' +
+          '<div class="views">' + views.map(function(v, i) { return '<button type="button" data-v="' + v[0] + '"' + (v[2] ? '' : ' disabled') + (v[2] === first ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="info">' +
+          '<div class="head">' + (it.logo ? '<img src="' + img(it.logo, 512) + '" alt="" referrerpolicy="no-referrer">' : '') +
+            '<div><h1>' + esc(it.title) + '</h1><div class="model">' + esc(it.name) + ' — كود ' + esc(it.id) + '</div></div></div>' +
+          '<div class="facts">' +
+            '<div class="fact gold"><small>السعر</small><b>' + (priceRange(it) || "—") + '</b></div>' +
+            '<div class="fact"><small>الحجز (عربون القطعة)</small><b>' + (money(it.deposit) || "—") + '</b></div>' +
+            '<div class="fact"><small>آخر ميعاد للحجز</small><b>' + (it.deadline ? fmtDate(it.deadline) : "—") + '</b>' + (!it.closed && dl !== null && dl <= 3 ? ' <span class="pill warn">' + (dl <= 0 ? 'النهارده' : 'باقي ' + dl + ' يوم') + '</span>' : '') + '</div>' +
+            '<div class="fact"><small>ميعاد التسليم</small><b>' + (it.delivery ? (/^\d{4}-\d{2}-\d{2}$/.test(it.delivery) ? fmtDate(it.delivery) : esc(it.delivery)) : "—") + '</b></div>' +
+            (it.fabric ? '<div class="fact"><small>الخامة</small><b>' + esc(it.fabric) + '</b></div>' : '') +
+            (it.colors ? '<div class="fact"><small>الألوان</small><b>' + esc(it.colors) + '</b></div>' : '') +
+          '</div>' +
+          (it.description ? '<div class="desc" id="desc">' + esc(it.description) + '</div><button class="more" type="button" id="moreBtn">اقرأ الوصف كامل ▾</button>' : '') +
+          '<form id="bookForm" autocomplete="on" onsubmit="return false;">' +
+            '<h3>1. اختار المقاس والعدد</h3>' +
+            '<div id="rows"></div>' +
+            '<button type="button" class="add-row" id="addRow">＋ مقاس تاني</button>' +
+            '<h3 style="margin-top:18px;">2. بياناتك</h3>' +
+            '<label for="fName">الاسم ثلاثي</label><input id="fName" name="name" autocomplete="name" placeholder="مثلاً: محمد أحمد علي" />' +
+            '<label for="fPhone">رقم الواتساب</label><input id="fPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right;" />' +
+            '<label for="fNote">ملاحظة (اختياري)</label><textarea id="fNote" placeholder="مثلاً: اسم الطالب والفصل، أو أي تفاصيل"></textarea>' +
+            '<div class="summary" id="sum"></div>' +
+            '<div class="howto">📲 <b>إزاي الحجز بيتأكد؟</b><br>1. تدوس "احجز" فيطلعلك رقم حجز.<br>2. تبعت رسالة الحجز على <b>الواتساب</b>.<br>3. نرد عليك على الواتساب بتفاصيل <b>الدفع</b>، وبعد التحويل <b>الحجز يتأكد</b>.</div>' +
+            '<button class="submit" type="button" id="goBtn">' + WA_SVG + ' احجز وكمّل على واتساب</button>' +
+            '<div class="err" id="err"></div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+    Array.prototype.forEach.call(app.querySelectorAll(".views button"), function(b) {
+      b.onclick = function() {
+        var v = views.filter(function(x) { return x[0] === b.getAttribute("data-v"); })[0];
+        if (!v || !v[2]) return;
+        document.getElementById("mainImg").src = img(v[2], 1000);
+        Array.prototype.forEach.call(app.querySelectorAll(".views button"), function(x) { x.classList.toggle("on", x === b); });
+      };
+    });
+    var mb = document.getElementById("moreBtn");
+    if (mb) mb.onclick = function() { var d = document.getElementById("desc"); d.classList.toggle("open"); mb.textContent = d.classList.contains("open") ? "اقفل الوصف ▴" : "اقرأ الوصف كامل ▾"; };
+    if (it.closed) {
+      var wa = "https://wa.me/" + (it.wa || WHATSAPP) + "?text=" + encodeURIComponent("أهلاً جوكي جروب، الحجز خلص بس أنا عايز أسأل على: " + it.title + " (" + it.id + ")");
+      document.getElementById("bookForm").outerHTML = '<div class="closed-box"><button class="closed-btn" type="button" disabled>⏳ انتهى الحجز' + (it.deadline ? ' يوم ' + fmtDate(it.deadline) : '') + '</button>' +
+        '<p style="color:#CBD5E1; margin:12px 0 4px; line-height:1.9;">لو لسه عايز تحجز أو عندك سؤال، كلّمنا على الواتساب.</p>' +
+        '<a class="wa-btn" href="' + wa + '">' + WA_SVG + ' اسأل على واتساب</a></div>';
+      return;
+    }
+    ROWS = [{ size: "", qty: 1 }];
+    document.getElementById("addRow").onclick = function() { if (ROWS.length < it.sizes.length) { ROWS.push({ size: "", qty: 1 }); renderRows(); } };
+    document.getElementById("goBtn").onclick = submit;
+    renderRows();
+  }
+
+  /* كل سطر: قايمة مقاسات + العدد. المقاس اللي اتختار في سطر مايتكررش في سطر تاني */
+  var ROWS = [];
+  function renderRows() {
+    var box = document.getElementById("rows");
+    box.innerHTML = ROWS.map(function(r, i) {
+      var used = ROWS.map(function(x, j) { return j === i ? "" : x.size; });
+      return '<div class="srow">' +
+        '<select data-i="' + i + '"><option value="">اختار المقاس</option>' + CUR.sizes.filter(function(s) { return used.indexOf(s) === -1; }).map(function(s) {
+          var pr = priceOf(CUR, s);
+          return '<option value="' + esc(s) + '"' + (s === r.size ? ' selected' : '') + '>مقاس ' + esc(s) + (pr ? ' — ' + money(pr) : '') + '</option>'; }).join('') + '</select>' +
+        '<div class="stepper"><button type="button" data-i="' + i + '" data-d="1">+</button><span>' + r.qty + '</span><button type="button" data-i="' + i + '" data-d="-1">−</button></div>' +
+        (ROWS.length > 1 ? '<button type="button" class="del" data-i="' + i + '" aria-label="شيل">✕</button>' : '') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll("select"), function(sel) {
+      sel.onchange = function() { ROWS[Number(sel.getAttribute("data-i"))].size = sel.value; renderRows(); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll(".stepper button"), function(b) {
+      b.onclick = function() { var r = ROWS[Number(b.getAttribute("data-i"))]; r.qty = Math.max(1, Math.min(50, r.qty + Number(b.getAttribute("data-d")))); renderRows(); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll(".del"), function(b) {
+      b.onclick = function() { ROWS.splice(Number(b.getAttribute("data-i")), 1); renderRows(); };
+    });
+    document.getElementById("addRow").style.display = ROWS.length < CUR.sizes.length ? "" : "none";
+    renderSum();
+  }
+  function lines() { return ROWS.filter(function(r) { return r.size; }).map(function(r) { return { size: r.size, qty: r.qty }; }); }
+  function renderSum() {
+    var ls = lines(), pcs = ls.reduce(function(a, l) { return a + l.qty; }, 0);
+    var tot = ls.reduce(function(a, l) { return a + priceOf(CUR, l.size) * l.qty; }, 0);
+    document.getElementById("sum").innerHTML = pcs
+      ? 'المقاسات: <b>' + ls.map(function(l) { return esc(l.size) + " × " + l.qty; }).join("، ") + '</b><br>عدد القطع: <b>' + pcs + '</b>' +
+        (tot ? '<br>الإجمالي: <b>' + money(tot) + '</b>' : '') + (CUR.deposit ? '<br>الحجز (العربون): <b>' + money(CUR.deposit * pcs) + '</b>' : '')
+      : 'اختار المقاس من القايمة فوق.';
+  }
+  function submit() {
+    var err = document.getElementById("err"), btn = document.getElementById("goBtn");
+    var name = document.getElementById("fName").value.replace(/\s+/g, " ").trim();
+    var phone = document.getElementById("fPhone").value.trim();
+    var note = document.getElementById("fNote").value.trim();
+    var ls = lines();
+    if (!ls.length) { err.textContent = "اختار المقاس من القايمة الأول."; return; }
+    if (name.split(" ").length < 3) { err.textContent = "اكتب الاسم ثلاثي من فضلك."; document.getElementById("fName").focus(); return; }
+    var digits = phone.replace(/[٠-٩]/g, function(c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }).replace(/\D/g, "");
+    if (digits.indexOf("20") === 0 && digits.length === 12) digits = "0" + digits.slice(2);
+    if (!/^01[0125]\d{8}$/.test(digits)) { err.textContent = "اكتب رقم واتساب صحيح (11 رقم يبدأ بـ 01)."; document.getElementById("fPhone").focus(); return; }
+    err.textContent = ""; btn.disabled = true; btn.innerHTML = "جاري تسجيل الحجز…";
+    fetch("/api/book", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: CUR.id, name: name, phone: digits, note: note, lines: ls }) })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res || res.status !== "success") throw new Error((res && res.message) || "تعذر تسجيل الحجز");
+        var msg = [
+          "📋 حجز: " + res.title,
+          "رقم الحجز: " + res.no,
+          "الاسم: " + res.name,
+          "واتساب: " + res.phone,
+          "الموديل: " + CUR.name + " (" + CUR.id + ")",
+          "المقاسات: " + res.items,
+          "عدد القطع: " + res.pieces
+        ];
+        if (res.total) msg.push("الإجمالي: " + res.total + " جنيه");
+        if (res.deposit) msg.push("الحجز (العربون): " + res.deposit + " جنيه");
+        if (note) msg.push("ملاحظة: " + note);
+        var wa = "https://wa.me/" + (res.wa || CUR.wa || WHATSAPP) + "?text=" + encodeURIComponent(msg.join("\n"));
+        app.innerHTML = '<div class="done"><div class="big">📲</div><h2>خطوة أخيرة لتأكيد حجزك</h2>' +
+          '<p>رقم الحجز</p><div class="no">' + esc(res.no) + '</div>' +
+          '<p><b>' + esc(res.title) + '</b><br>' + esc(res.items) + ' — ' + esc(res.pieces) + ' قطعة' + (res.total ? '<br>الإجمالي: ' + money(res.total) : '') + (res.deposit ? ' — العربون: ' + money(res.deposit) : '') + '</p>' +
+          '<a class="wa-btn" href="' + wa + '">' + WA_SVG + ' ابعت على واتساب لتأكيد الحجز</a>' +
+          '<p style="margin-top:16px; font-size:0.88rem; color:var(--gold); font-weight:800;">⚠️ الحجز مايتأكدش غير لما رسالتك توصلنا على الواتساب.</p>' +
+          '<p style="font-size:0.85rem;">هنرد عليك هناك بتفاصيل الدفع وتأكيد الحجز.</p></div>';
+        window.scrollTo(0, 0);
+      })
+      .catch(function(e) {
+        btn.disabled = false; btn.innerHTML = WA_SVG + " احجز وكمّل على واتساب";
+        err.textContent = e.message || "حصلت مشكلة، جرّب تاني.";
+      });
+  }
+  load();
+</script>
+</body>
+</html>

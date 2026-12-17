@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة العملاء | جوكي جروب لليونيفورم | Jockey Group Uniform</title>
+  <title>بوابة العملاء والحجوزات | جوكي جروب لليونيفورم | Jockey Group Uniform</title>
   <meta name="description" content="بوابة عملاء جوكي جروب لليونيفورم: بوابات خاصة لكبار العملاء من الجهات والمؤسسات لمتابعة طلبات الزي الموحد أونلاين — حصر المقاسات، مراحل التصنيع، الشحن والتسليم." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://jockey-group.vercel.app/portal/" />
@@ -122,7 +122,7 @@
 
   <main>
     <header class="hero">
-      <small>بوابة العملاء</small>
+      <small>بوابة العملاء والحجوزات</small>
       <h1>تابع طلبات مؤسستك <span>أونلاين</span></h1>
       <p>لكبار عملائنا من الجهات والمؤسسات بوابة خاصة لمتابعة طلبات الزي الموحد: المقاسات، مراحل التصنيع، والتسليم — لحظة بلحظة.</p>
     </header>
@@ -143,6 +143,21 @@
         <div class="pc-note">تفتح في صفحة جديدة • الدخول بالحساب المخصص لكل مدرسة</div>
       </article>
 
+      <!-- الحجوزات: المدارس والحفلات (بتتفتح وتتقفل من الأدمن ← تاب الحجز) -->
+      <article class="portal-card">
+        <div class="pc-head">
+          <div class="pc-logo" style="background:linear-gradient(145deg,#162436,#0B1520);border:1px solid rgba(245,221,169,0.45);"><img src="/images/events-logo.png" alt="مدارس وفعاليات" width="74" height="74" style="padding:3px" /></div>
+          <div>
+            <small>حجوزات أونلاين</small>
+            <h2>مدارس وفعاليات</h2>
+          </div>
+        </div>
+        <p>احجز يونيفورم مدرستك أو فعاليتك أو حفلتك أونلاين: اختار القطعة والمقاس واحجز في دقيقة، والتأكيد والدفع على الواتساب.</p>
+        <div class="pc-tags"><span>اختيار المقاس</span><span>رقم حجز فوري</span><span>تأكيد على الواتساب</span></div>
+        <a class="pc-btn" href="/book/">ادخل حجوزات المدارس والفعاليات ←</a>
+        <div class="pc-note">بتظهر فيها الحجوزات المفتوحة بس</div>
+      </article>
+
       <div class="soon">
         <div class="plus">+</div>
         <h2>عايز بوابة لمؤسستك؟</h2>
@@ -154,6 +169,13 @@
     <div class="back"><a href="/">→ الرجوع للصفحة الرئيسية</a></div>
   </main>
 
+  <script>
+    // رقم الواتساب العام من الأدمن
+    fetch('/api/home').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+      var n = d && d.waSite; if (!/^\d{10,15}$/.test(String(n || ''))) return;
+      document.querySelectorAll('a[href*="wa.me/201276789476"]').forEach(function(a) { a.href = a.href.replace('wa.me/201276789476', 'wa.me/' + n); });
+    }).catch(function() {});
+  </script>
   <footer>© 2026 <strong>JOCKEY GROUP</strong> — جوكي جروب لليونيفورم | يونيفورم مكانك عندنا<br><a class="team-login" href="/admin/" rel="nofollow">🔒 دخول فريق العمل</a></footer>
 </body>
 </html>

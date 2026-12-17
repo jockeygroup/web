@@ -27,13 +27,17 @@
         .then(function (r) { return r.json(); });
     }
     if (name === "apiGetSharedModel") return getJSON("/api/model?id=" + encodeURIComponent(args[0] || ""));
+    if (name === "apiLogAsk") {
+      try { fetch("/api/ask?id=" + encodeURIComponent(args[0] || "") + "&q=" + encodeURIComponent(args[1] || "") + "&s=" + encodeURIComponent(args[2] || ""), { keepalive: true }); } catch (e) {}
+      return Promise.resolve({ status: "success" });
+    }
     if (name === "apiTrackView") {
       try { fetch("/api/view?id=" + encodeURIComponent(args[0] || ""), { keepalive: true }); } catch (e) {}
       return Promise.resolve({ status: "success" });
     }
     return Promise.reject(new Error("unsupported"));
   }
-  var NAMES = ["apiGetPublicCatalog", "apiClientLogin", "apiGetSharedModel", "apiTrackView"];
+  var NAMES = ["apiGetPublicCatalog", "apiClientLogin", "apiGetSharedModel", "apiTrackView", "apiLogAsk"];
   function runner(ok, fail) {
     var o = {
       withSuccessHandler: function (h) { return runner(h, fail); },
@@ -447,6 +451,19 @@
     .shelf-item.solo .mini-plank { display: block; width: 120%; height: 7px; border-radius: 99px; margin-top: -1px;
       background: linear-gradient(90deg, #6B4E16, #C88B28 20%, #F5DDA9 50%, #C88B28 80%, #6B4E16); box-shadow: 0 6px 12px rgba(0,0,0,0.5); }
     .shelf-item .new-badge { top: 0; right: -6px; }
+    /* متاح للحجز: شريط أخضر على الناحية التانية من "جديد" */
+    .book-badge { position: absolute; top: 9%; left: 4%; z-index: 36; pointer-events: none;
+      background: linear-gradient(135deg, #22C55E, #15803D); color: #fff; font-weight: 900; font-size: 0.66rem;
+      padding: 2px 9px; border-radius: 50px; box-shadow: 0 4px 12px rgba(0,0,0,0.45); white-space: nowrap; }
+    .shelf-item .book-badge { top: 0; left: -6px; }
+    .all-card .bk { position: absolute; top: 34px; right: 8px; z-index: 2; background: #16A34A; color: #fff; font-size: 0.64rem; font-weight: 900; border-radius: 50px; padding: 2px 8px; }
+    .book-model-btn { display: none; width: 100%; margin-top: 12px; padding: 13px; border-radius: 14px; border: 0;
+      background: linear-gradient(135deg, #22C55E, #15803D); color: #fff; font-size: 1.02rem; font-weight: 900; font-family: inherit; cursor: pointer; }
+    .wa-model-btn.small { background: transparent !important; border: 1.5px solid rgba(34,197,94,0.55) !important; color: #86EFAC !important;
+      font-size: 0.85rem !important; padding: 8px 14px !important; margin-top: 8px !important; box-shadow: none !important; }
+    .wa-model-btn.small svg { width: 16px !important; height: 16px !important; }
+    .book-model-btn.closed { background: #374151; color: #D1D5DB; cursor: default; }
+    .book-model-btn small { display: block; font-weight: 700; font-size: 0.78rem; opacity: 0.9; }
     .shelf-tag { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
       background: rgba(22,36,54,0.88); color: var(--linen); font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 8px;
       opacity: 0; transition: opacity 0.25s; }
@@ -459,7 +476,13 @@
       background: rgba(22,163,74,0.12); color: #bbf7d0; font-size: 1rem; font-weight: 900; font-family: inherit; cursor: pointer; }
     .staff-pick-btn.on { background: #16a34a; color: #fff; }
     body.staff-mode .staff-pick-btn { display: block; }
-    body.staff-mode .wa-model-btn { display: none; }
+    body.staff-mode .wa-model-btn, body.staff-mode .qty-pick { display: none; }
+    .qty-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+    .qty-pick span { color: #cbd5e1; font-size: 0.82rem; font-weight: 800; margin-left: 4px; }
+    .qty-pick span small { color: #8b97a8; font-weight: 600; }
+    .qty-pick button { background: rgba(245,242,235,0.06); color: #f5f2eb; border: 1px solid rgba(245,221,169,0.35); border-radius: 50px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 800; font-family: inherit; cursor: pointer; }
+    .qty-pick button.on { background: #16a34a; border-color: #16a34a; color: #fff; }
     .all-card .pk { display: none; position: absolute; bottom: 8px; left: 8px; z-index: 3; width: 34px; height: 34px; border-radius: 50%;
       border: 2px solid rgba(245,242,235,0.7); background: rgba(13,23,36,0.75); color: #fff; font-size: 1.05rem; font-weight: 900; cursor: pointer; line-height: 30px; }
     .all-card .pk.on { background: #16a34a; border-color: #16a34a; }
@@ -717,6 +740,13 @@
         </div>
       </div>
       <button class="staff-pick-btn" id="btnStaffPick" type="button" onclick="staffToggleCurrent()">✓ ضيف للمختارات</button>
+      <button class="book-model-btn" id="btnBookModel" type="button" onclick="bookCurrentModel()">📋 احجز الموديل ده<small id="bookModelTitle"></small></button>
+      <div class="qty-pick" id="qtyPick">
+        <span>الكمية تقريباً <small>(اختياري)</small></span>
+        <button type="button" data-q="أقل من 50 قطعة">أقل من 50</button>
+        <button type="button" data-q="من 50 لـ 200 قطعة">50 – 200</button>
+        <button type="button" data-q="أكتر من 200 قطعة">أكتر من 200</button>
+      </div>
       <button class="wa-model-btn" onclick="askOnWhatsApp()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 5 5.1-1.3A9.8 9.8 0 1 0 12 2.2zm4.5 11.8c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
         اسأل على الموديل ده واتساب
@@ -922,6 +952,7 @@
       var sb = m.Off_Season === "Winter" ? '<span class="sb">شتوي</span>' : m.Off_Season === "Summer" ? '<span class="sb summer">صيفي</span>' : '';
       var pk = staffPicks.indexOf(m.Model_ID) !== -1;
       return '<div class="all-card' + (pk ? ' picked' : '') + '" data-i="' + i + '">' + (isNew ? '<span class="nb">جديد</span>' : '') + sb +
+        (m.Booking === "Yes" ? '<span class="bk">متاح للحجز</span>' : '') +
         '<button type="button" class="pk' + (pk ? ' on' : '') + '" data-pk="' + i + '" title="ضيف للمختارات">✓</button>' +
         '<div class="ph"><img loading="lazy" referrerpolicy="no-referrer" src="' + img + '" alt=""></div>' +
         '<b>' + String(m.Model_Name || '').replace(/</g, '&lt;') + '</b><small>' + String(m.Fabric || '').replace(/</g, '&lt;') + '</small></div>';
@@ -1009,6 +1040,7 @@
           '<div class="hanger-head-wrap">' + SVG_HANGER_UNIFIED + '</div>' +
           '<div class="garment-imgs ' + (hasBoth ? '' : 'front-only') + '">' + imgsHtml + '</div>' +
           (isNewest ? '<span class="new-badge">جديد</span>' : '') +
+          (model.Booking === "Yes" ? '<span class="book-badge">متاح للحجز</span>' : '') +
           '<div class="item-tag"><h4>' + model.Model_Name + '</h4><small>اضغط للتفاصيل والتكبير</small></div>';
         track.appendChild(item);
       })(rackModels[i]);
@@ -1030,6 +1062,7 @@
         var nm = String(model.Model_Name || "").replace(/</g, "&lt;");
         item.innerHTML = (url ? '<img referrerpolicy="no-referrer" src="' + url + '" alt="' + nm + '">' : '<div class="no-img-box">' + nm + '</div>') +
           (String(model.Rack_ID || "").indexOf("NEWEST") !== -1 ? '<span class="new-badge">جديد</span>' : '') +
+          (model.Booking === "Yes" ? '<span class="book-badge">متاح للحجز</span>' : '') +
           '<span class="shelf-tag">' + nm + '</span>';
         item.onclick = function() { openModal(model); };
         box.appendChild(item);
@@ -1154,6 +1187,7 @@
   function staffToggleCurrent() { staffToggle(currentModel); }
   function openModal(model) {
     currentModel = model; resetZoom();
+    Array.prototype.forEach.call(document.querySelectorAll("#qtyPick button"), function(x) { x.classList.remove("on"); });
     document.getElementById("modalCode").textContent = model.Model_ID;
     document.getElementById("modalTitle").textContent = model.Model_Name;
     document.getElementById("modalFabric").textContent = model.Fabric || "غير محدد";
@@ -1168,6 +1202,15 @@
     if (model.Img_Front) switchView("front"); else if (model.Img_Side) switchView("side"); else if (model.Img_Back) switchView("back"); else modalImg.src = "";
     document.getElementById("modelModal").classList.add("open");
     refreshStaffBtn();
+    var bb = document.getElementById("btnBookModel"), isBook = model.Booking === "Yes", isClosed = model.Booking === "Closed";
+    bb.style.display = (isBook || isClosed) ? "block" : "none";
+    bb.disabled = isClosed; bb.classList.toggle("closed", isClosed);
+    bb.firstChild.nodeValue = isClosed ? "⏳ انتهى الحجز" : "📋 احجز الموديل ده";
+    // لو الموديل متاح للحجز: زرار الحجز هو الأساسي، و"اسأل" بيبقى صغير تحته
+    var askBtn = document.querySelector(".wa-model-btn");
+    if (askBtn) askBtn.classList.toggle("small", isBook);
+    var qp = document.getElementById("qtyPick"); if (qp) qp.style.display = isBook ? "none" : "";
+    document.getElementById("bookModelTitle").textContent = (model.Booking_Title || "") + (isClosed && model.Booking_End ? " — آخر ميعاد كان " + fmtBookDate(model.Booking_End) : "");
     if (!STAFF_MODE && typeof google !== "undefined" && google.script && google.script.run) google.script.run.apiTrackView(model.Model_ID);
     document.getElementById("btnSpin").style.display = (model.Img_Front && (model.Img_Side || model.Img_Back)) ? "" : "none";
     // لفّة واحدة لوحدها بعد ما الموديل يفتح، علشان الزائر يشوف القطعة من كل ناحية
@@ -1312,6 +1355,7 @@
   }
   function askOnWhatsApp() {
     if (!currentModel) return;
+    if (catalogData && /^\d{10,15}$/.test(String(catalogData.waAsk || ''))) WHATSAPP_NUMBER = String(catalogData.waAsk);
     var lines = [
       "السلام عليكم، أنا مهتم بالموديل ده من صالة عرض جوكي جروب:",
       "الموديل: " + currentModel.Model_Name,
@@ -1319,9 +1363,29 @@
     ];
     if (activeClientSession && !activeClientSession.isPick) lines.push("العميل: " + activeClientSession.name + " (" + activeClientSession.id + ")");
     else if (activeClientSession && activeClientSession.to) lines.push("من المختارات اللي اتبعتت لـ: " + activeClientSession.to);
+    var qb = document.querySelector("#qtyPick button.on"), qty = qb ? qb.getAttribute("data-q") : "";
+    if (qty) lines.push("الكمية التقريبية: " + qty);
     lines.push("اللينك: " + modelShareUrl(currentModel));
     lines.push("ممكن التفاصيل والسعر؟");
     window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    // بيتسجل في سجل النشاط في الأدمن (أنهي موديل وأنهي كمية) — بعد ما الواتساب يفتح
+    try { if (typeof google !== "undefined" && google.script && google.script.run) google.script.run.withFailureHandler(function() {}).apiLogAsk(currentModel.Model_ID, qty, activeClientSession ? (activeClientSession.isPick ? "مختارات" : "عميل") : ""); } catch (e) {}
+  }
+  document.addEventListener("click", function(e) {
+    var b = e.target && e.target.closest ? e.target.closest("#qtyPick button") : null;
+    if (!b) return;
+    var was = b.classList.contains("on");
+    Array.prototype.forEach.call(document.querySelectorAll("#qtyPick button"), function(x) { x.classList.remove("on"); });
+    if (!was) b.classList.add("on");
+  });
+  function fmtBookDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))) return String(d || "");
+    try { return new Date(d + "T12:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return d; }
+  }
+  function bookCurrentModel() {
+    if (!currentModel || currentModel.Booking !== "Yes") return;
+    var url = SITE_URL + "book/?id=" + encodeURIComponent(currentModel.Model_ID);
+    try { window.open(url, "_top"); } catch (e) { window.open(url, "_blank"); }
   }
   function closeModal() { stopSpin(); resetZoom(); setZoomHint(false); document.getElementById("modelModal").classList.remove("open"); }
   function resetZoom() { mobileZoomed = false; zoomStage.classList.remove("zoomed"); try { setZoomHint(false); } catch (e) {} modalImg.style.transformOrigin = "50% 50%"; modalImg.style.transform = "scale(1)"; }

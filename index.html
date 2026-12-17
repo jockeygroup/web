@@ -1118,11 +1118,11 @@
       </div>
       <div class="portal-strip">
         <div>
-          <small>بوابة العملاء</small>
-          <h3>تابع طلبات مؤسستك أونلاين</h3>
-          <p>لكبار عملائنا من الجهات والمؤسسات بوابة خاصة لمتابعة المقاسات والتصنيع والتسليم.</p>
+          <small>بوابة العملاء والحجوزات</small>
+          <h3>تابع طلبات مؤسستك، أو احجز يونيفورم مدرستك وحفلتك</h3>
+          <p>لكبار عملائنا بوابة خاصة لمتابعة المقاسات والتصنيع والتسليم، ولأولياء الأمور والحفلات حجز أونلاين في دقيقة.</p>
         </div>
-        <a class="portal-btn" href="/portal/">ادخل بوابة العملاء ←</a>
+        <a class="portal-btn" href="/portal/">ادخل بوابة العملاء والحجوزات ←</a>
       </div>
     </div>
   </section>
@@ -1708,8 +1708,15 @@
     function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     var canHoverPreview = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+    /* رقم الواتساب العام بيتغيّر من الأدمن (أرقام الواتساب ← رقم الموقع العام) */
+    function applyWaSite(num) {
+      if (!/^\d{10,15}$/.test(String(num || '')) || num === WHATSAPP_NUMBER) return;
+      var old = WHATSAPP_NUMBER; WHATSAPP_NUMBER = String(num);
+      document.querySelectorAll('a[href*="wa.me/' + old + '"]').forEach(function(a) { a.href = a.href.replace('wa.me/' + old, 'wa.me/' + num); });
+    }
     function renderHome(data) {
       gotHero(data && data.hero);
+      try { applyWaSite(data && data.waSite); } catch (e) {}
       var all = (data && data.projects) || [], stats = (data && data.stats) || [];
       function kindOf(p) { return p.kind || (p.vertical ? 'clip' : 'project'); }
       var projects = all.filter(function(p) { return kindOf(p) === 'project'; });
