@@ -89,6 +89,15 @@
       box-shadow: 0 12px 26px rgba(15, 118, 110, 0.4); transition: filter 0.2s;
     }
     .pc-btn:hover { filter: brightness(1.1); }
+    /* الكروت جنب بعض: كل جزء (الراس، الوصف، التاجات، الزرار) يبقى على نفس السطر في كل الكروت */
+    @supports (grid-template-rows: subgrid) {
+      @media (min-width: 700px) {
+        .portal-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+        .portal-card > .pc-tags { align-self: start; }
+        .portal-card > .pc-btn { align-self: stretch; }
+        .soon { grid-row: span 5; }
+      }
+    }
     .pc-note { text-align: center; font-size: 0.78rem; color: rgba(245, 242, 235, 0.5); margin-top: 8px; }
 
     .soon {
@@ -134,7 +143,7 @@
           <div class="pc-logo wide"><img src="/images/partners/mostaqbal-misr.png" alt="جهاز مستقبل مصر للتنمية المستدامة" width="280" height="134" /></div>
           <div>
             <small>جهاز مستقبل مصر</small>
-            <h2>مدارس مستقبل مصر الزراعية للتكنولوجيا التطبيقية</h2>
+            <h2>مدارس مستقبل مصر الزراعية للتكنولوجيا التطبيقية</h2><span dir="ltr" style="display:inline-block;margin-top:6px;font-size:.75rem;font-weight:900;letter-spacing:1px;color:#F5DDA9;border:1px solid rgba(245,221,169,.45);border-radius:50px;padding:2px 10px;">ITS Agro</span>
           </div>
         </div>
         <p>بوابة متابعة طلبات الزي الموحد للمدارس: حصر المقاسات، حالة كل طلب، التغليف والشحن، وتأكيد الاستلام في كل مدرسة.</p>
@@ -146,7 +155,7 @@
       <!-- الحجوزات: المدارس والحفلات (بتتفتح وتتقفل من الأدمن ← تاب الحجز) -->
       <article class="portal-card">
         <div class="pc-head">
-          <div class="pc-logo" style="background:linear-gradient(145deg,#162436,#0B1520);border:1px solid rgba(245,221,169,0.45);"><img src="/images/events-logo.png" alt="مدارس وفعاليات" width="74" height="74" style="padding:3px" /></div>
+          <div class="pc-logo wide" style="display:flex;gap:6px;padding:0 10px;"><img src="/images/events-logo.png" alt="مدارس وفعاليات" width="56" height="56" style="width:56px;height:56px;padding:0;flex:none" /><span style="direction:rtl;color:#F5DDA9;font-size:.82rem;line-height:1.35;text-align:right;font-weight:900;">مدارس<br>وفعاليات</span></div>
           <div>
             <small>حجوزات أونلاين</small>
             <h2>مدارس وفعاليات</h2>
