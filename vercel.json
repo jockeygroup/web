@@ -9,6 +9,10 @@
       "destination": "/api/m?id=:id&kind=book"
     },
     {
+      "source": "/api/bookings",
+      "destination": "/api/book"
+    },
+    {
       "source": "/p/:ids",
       "destination": "/api/p?ids=:ids"
     },

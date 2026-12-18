@@ -109,6 +109,24 @@
     .wa-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: var(--green); color: #fff; text-decoration: none; font-weight: 900; padding: 13px 24px; border-radius: 14px; font-size: 1.05rem; }
     .wa-btn svg { width: 22px; height: 22px; fill: currentColor; }
     .closed { text-align: center; padding: 40px 16px; color: var(--muted); line-height: 2; }
+    /* كارت "تعرّف علينا" بعد الحجز */
+    .jg-card { margin: 26px auto 0; max-width: 460px; background: linear-gradient(180deg, #13213A, #0F1A2C); border: 1px solid rgba(245,221,169,.28); border-radius: 20px; padding: 18px 16px; text-align: right; }
+    .jg-card .lbl { color: var(--gold); font-weight: 900; font-size: .78rem; letter-spacing: .5px; }
+    .jg-card h3 { font-size: 1.15rem; font-weight: 900; margin: 2px 0 10px; }
+    .jg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .jg-stats div { background: #0D1724; border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; }
+    .jg-stats b { display: block; color: var(--gold); font-size: 1.05rem; font-weight: 900; direction: ltr; }
+    .jg-stats small { color: #CBD5E1; font-size: .72rem; }
+    .jg-th { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .jt { text-decoration: none; }
+    .jt-img { aspect-ratio: 16/10; border-radius: 10px; border: 1px solid var(--line); background: #0D1724 center/cover no-repeat; display: flex; align-items: center; justify-content: center; }
+    .jt-img span { color: #fff; font-size: .9rem; background: rgba(0,0,0,.55); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+    .jt small { display: block; font-size: .72rem; color: #CBD5E1; margin-top: 4px; text-align: center; line-height: 1.5; }
+    .jg-line { color: #E2E8F0; font-size: .92rem; line-height: 1.8; margin: 4px 0 12px; }
+    .jg-btns { display: flex; gap: 8px; }
+    .jg-btns a { flex: 1; text-align: center; text-decoration: none; font-weight: 900; font-size: .9rem; padding: 11px 6px; border-radius: 12px; }
+    .jg-btns .b1 { border: 1.5px solid var(--gold); color: var(--gold); }
+    .jg-btns .b2 { background: var(--burgundy); color: #fff; }
     footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 20px; border-top: 1px solid var(--line); }
   </style>
 </head>
@@ -156,13 +174,38 @@
   }
   function param(k) { var m = new RegExp("[?&]" + k + "=([^&#]+)").exec(location.search); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } }
 
+  /* بنعرض آخر نسخة متخزنة على الموبايل في لحظة، وبعدين بنجيب الجديد ونحدّث لو اتغير حاجة */
+  var CACHE_KEY = "jg_bookings_v1", lastJson = "";
+  function render(d) {
+    ITEMS = (d && d.items) || [];
+    if (d && /^\d{10,15}$/.test(String(d.waSite || ''))) WHATSAPP = String(d.waSite);
+    var id = param("id");
+    if (id) showItem(id); else showList();
+  }
+  function userBusy() {
+    var n = document.getElementById("fName"), ph = document.getElementById("fPhone");
+    return !!((n && n.value) || (ph && ph.value) || (ROWS || []).some(function(r) { return r.size; }) || document.querySelector(".done"));
+  }
   function load() {
+    var shown = false;
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (c && c.t && Date.now() - c.t < 86400000 && c.d && c.d.items) { lastJson = JSON.stringify(c.d); render(c.d); shown = true; }
+    } catch (e) {}
     fetch("/api/bookings").then(function(r) { if (!r.ok) throw 0; return r.json(); }).then(function(d) {
-      ITEMS = (d && d.items) || [];
-      if (d && /^\d{10,15}$/.test(String(d.waSite || ''))) WHATSAPP = String(d.waSite);
-      var id = param("id");
-      if (id) showItem(id); else showList();
+      var j = JSON.stringify(d);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+      if (j === lastJson) return;
+      lastJson = j;
+      if (shown && userBusy()) {   // العميل بدأ يملا الفورم: مانمسحش اللي كتبه، بس نحدّث البيانات
+        ITEMS = d.items || [];
+        var fresh = ITEMS.filter(function(x) { return CUR && x.id === CUR.id; })[0];
+        if (fresh) CUR = fresh;
+        return;
+      }
+      render(d);
     }).catch(function() {
+      if (shown) return;
       app.innerHTML = '<div class="closed">حصلت مشكلة في التحميل. جرّب تاني بعد شوية، أو كلّمنا على <a href="https://wa.me/' + WHATSAPP + '" style="color:var(--gold)">واتساب</a>.</div>';
     });
   }
@@ -323,13 +366,33 @@
           '<p><b>' + esc(res.title) + '</b><br>' + esc(res.items) + ' — ' + esc(res.pieces) + ' قطعة' + (res.total ? '<br>الإجمالي: ' + money(res.total) : '') + (res.deposit ? ' — العربون: ' + money(res.deposit) : '') + '</p>' +
           '<a class="wa-btn" href="' + wa + '">' + WA_SVG + ' ابعت على واتساب لتأكيد الحجز</a>' +
           '<p style="margin-top:16px; font-size:0.88rem; color:var(--gold); font-weight:800;">⚠️ الحجز مايتأكدش غير لما رسالتك توصلنا على الواتساب.</p>' +
-          '<p style="font-size:0.85rem;">هنرد عليك هناك بتفاصيل الدفع وتأكيد الحجز.</p></div>';
+          '<p style="font-size:0.85rem;">هنرد عليك هناك بتفاصيل الدفع وتأكيد الحجز.</p></div><div id="jgCard"></div>';
         window.scrollTo(0, 0);
+        showAboutCard();
       })
       .catch(function(e) {
         btn.disabled = false; btn.innerHTML = WA_SVG + " احجز وكمّل على واتساب";
         err.textContent = e.message || "حصلت مشكلة، جرّب تاني.";
       });
+  }
+
+  /* بعد الحجز: كارت صغير "تعرّف علينا" — الأرقام والفيديوهات بتيجي من نفس بيانات الصفحة الرئيسية */
+  function fmtStat(v) { v = String(v || ''); var n = v.replace(/[^\d]/g, ''); return n.length > 3 ? v.replace(n, Number(n).toLocaleString('en')) : v; }
+  function showAboutCard() {
+    fetch('/api/home').then(function(r) { if (!r.ok) throw 0; return r.json(); }).then(function(d) {
+      var box = document.getElementById('jgCard'); if (!box || !d) return;
+      var st = d.stats || [];
+      if (st.length > 3) st = [st[0], st[st.length - 2], st[st.length - 1]];
+      var pr = (d.projects || []).filter(function(p) { return p.kind === 'project' && p.cover; }).slice(0, 3);
+      box.innerHTML = '<div class="jg-card"><div class="lbl">تعرّف علينا</div><h3>جوكي جروب لليونيفورم</h3>' +
+        (st.length ? '<div class="jg-stats">' + st.slice(0, 3).map(function(x) { return '<div><b>' + esc(fmtStat(x.value)) + '</b><small>' + esc(x.label) + '</small></div>'; }).join('') + '</div>' : '') +
+        (pr.length ? '<div class="jg-th">' + pr.map(function(p) {
+          var t = p.client || p.title || ''; if (t.length > 28) t = t.slice(0, 26) + '…';
+          return '<a class="jt" href="/#projects"><div class="jt-img" style="background-image:url(\'' + esc(p.cover) + '\')"><span>▶</span></div><small>' + esc(t) + '</small></a>';
+        }).join('') + '</div>' : '') +
+        '<div class="jg-line">بنصمم ونصنّع يونيفورم المدارس والشركات والمصانع والمطاعم والمستشفيات.<br><b style="color:var(--gold)">لو مكان شغلك محتاج يونيفورم لفريقك، إحنا معاك.</b></div>' +
+        '<div class="jg-btns"><a class="b1" href="/">شوف شغلنا وصالة العرض</a><a class="b2" href="/#quote">اطلب عرض سعر</a></div></div>';
+    }).catch(function() {});
   }
   load();
 </script>

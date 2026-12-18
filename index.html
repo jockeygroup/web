@@ -1479,32 +1479,37 @@
     // ولو مفيش نت/بيانات بنرجع للصور الثابتة اللي في فولدر images
     var heroMode = '';   // '' = لسه، 'static' = الصور الاحتياطية، 'live' = قطع الشوروم
     function loadStaticPiece(imgEl) { smartLoadPiece(imgEl); }
+    // الاحتياطي: 4 من موديلاتنا (الأكتر مشاهدة وقت التحديث). بيظهروا لحد ما القطع الحقيقية توصل، أو لو النت واقع
+    var HERO_FALLBACK = [
+      { name: 'قميص كم كلاسيك', img: 'https://drive.google.com/thumbnail?id=18MWmiD9u0nJ_Lxds29gyG-R0-PoOvk_h&sz=w800' },
+      { name: 'سويتشرت نص سوستة', img: 'https://drive.google.com/thumbnail?id=1Rt3sNJKbh4bhhwq1oUdma8q2Cic-19VQ&sz=w800' },
+      { name: 'سويتشرت روجلان', img: 'https://drive.google.com/thumbnail?id=113M30w9X0c_mkDHSgFPMJNDrppMTj_gy&sz=w800' },
+      { name: 'جاكيت البيسبول', img: 'https://drive.google.com/thumbnail?id=1PEsPVLZGca3tw3qn2o7KNE8WZgwC6IKi&sz=w800' }
+    ];
     function applyHero(list) {
       var imgs = document.querySelectorAll('.carousel-item img');
       var ok = list && list.length === imgs.length;
-      if (!ok) {                       // الاحتياطي بيظهر بس لو مفيش حاجة ظاهرة
+      if (!ok) {                       // مفيش بيانات: لو حاجة ظاهرة خلاص، غير كده الاحتياطي بتاعنا
         if (heroMode) return;
-        heroMode = 'static';
-        Array.prototype.forEach.call(imgs, loadStaticPiece);
-        return;
+        list = HERO_FALLBACK;
       }
-      if (heroMode === 'live') return;
-      heroMode = 'live';               // قطع الشوروم بتحل محل الاحتياطي حتى لو وصلت متأخر
+      var sig = JSON.stringify(list.map(function(x) { return x && x.img; }));
+      if (heroMode === sig) return;    // نفس القطع اللي ظاهرة: مانغيرش حاجة
+      heroMode = sig;                  // آخر قطع اتشافت بتظهر فوراً، ولو الجديدة مختلفة بتتبدل لوحدها
       Array.prototype.forEach.call(imgs, function(imgEl, i) {
-        if (!list[i] || !list[i].img) { if (!imgEl.getAttribute('src')) loadStaticPiece(imgEl); return; }
+        if (!list[i] || !list[i].img) { imgEl.parentElement.style.display = 'none'; return; }
         imgEl.setAttribute('referrerpolicy', 'no-referrer');
         imgEl.setAttribute('data-live', '1');
         imgEl.parentElement.style.display = '';
         imgEl.onload = function() { imgEl.classList.add('ready'); };
-        imgEl.onerror = function() { imgEl.onerror = null; imgEl.onload = null; imgEl.removeAttribute('data-live'); loadStaticPiece(imgEl); };
+        imgEl.onerror = function() { imgEl.onerror = null; imgEl.onload = null; imgEl.parentElement.style.display = 'none'; };
         if (list[i].name) imgEl.alt = list[i].name + ' - جوكي جروب';
-        imgEl.src = list[i].img;
+        if (imgEl.getAttribute('src') !== list[i].img) imgEl.src = list[i].img;
       });
     }
     var heroCache = null;
     try { heroCache = JSON.parse(localStorage.getItem('jg_hero') || 'null'); } catch (e) {}
-    if (heroCache && heroCache.length === 4) applyHero(heroCache);
-    else setTimeout(function() { applyHero(null); }, 8000);
+    applyHero(heroCache && heroCache.length === 4 ? heroCache : HERO_FALLBACK);   // يظهر حاجة فوراً
     function gotHero(list) {
       try {
         if (list && list.length === 4) localStorage.setItem('jg_hero', JSON.stringify(list));
