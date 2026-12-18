@@ -127,6 +127,12 @@
     .jg-btns a { flex: 1; text-align: center; text-decoration: none; font-weight: 900; font-size: .9rem; padding: 11px 6px; border-radius: 12px; }
     .jg-btns .b1 { border: 1.5px solid var(--gold); color: var(--gold); }
     .jg-btns .b2 { background: var(--burgundy); color: #fff; }
+    .chart-btn { background: transparent; border: 1.5px solid var(--gold); color: var(--gold); border-radius: 50px; padding: 6px 12px; font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .chart-ov { position: fixed; inset: 0; background: rgba(5,10,18,0.92); z-index: 50; overflow-y: auto; padding: 70px 16px 24px; }
+    .chart-list { display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 100%; justify-content: center; }
+    .chart-ov img { max-width: min(100%, 900px); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); background: #fff; }
+    .chart-ov .x { position: fixed !important; }
+    .chart-ov .x { position: absolute; top: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #0D1724; font-size: 1.3rem; font-weight: 900; cursor: pointer; }
     footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 20px; border-top: 1px solid var(--line); }
   </style>
 </head>
@@ -260,7 +266,7 @@
           '</div>' +
           (it.description ? '<div class="desc" id="desc">' + esc(it.description) + '</div><button class="more" type="button" id="moreBtn">اقرأ الوصف كامل ▾</button>' : '') +
           '<form id="bookForm" autocomplete="on" onsubmit="return false;">' +
-            '<h3>1. اختار المقاس والعدد</h3>' +
+            '<h3 style="display:flex; justify-content:space-between; align-items:center; gap:8px;">1. اختار المقاس والعدد' + ((it.sizeCharts || []).length ? '<button type="button" class="chart-btn" onclick="openChart()">📏 جدول المقاسات</button>' : '') + '</h3>' +
             '<div id="rows"></div>' +
             '<button type="button" class="add-row" id="addRow">＋ مقاس تاني</button>' +
             '<h3 style="margin-top:18px;">2. بياناتك</h3>' +
@@ -393,6 +399,17 @@
         '<div class="jg-line">بنصمم ونصنّع يونيفورم المدارس والشركات والمصانع والمطاعم والمستشفيات.<br><b style="color:var(--gold)">لو مكان شغلك محتاج يونيفورم لفريقك، إحنا معاك.</b></div>' +
         '<div class="jg-btns"><a class="b1" href="/">شوف شغلنا وصالة العرض</a><a class="b2" href="/#quote">اطلب عرض سعر</a></div></div>';
     }).catch(function() {});
+  }
+
+  /* جدول المقاسات: بيفتح فوق الصفحة وبيتقفل بالـ ✕ أو بالدوس برّه الصورة */
+  function openChart() {
+    var list = (CUR && CUR.sizeCharts) || [];
+    if (!list.length) return;
+    var ov = document.createElement("div"); ov.className = "chart-ov";
+    ov.innerHTML = '<button class="x" type="button" aria-label="اقفل">✕</button><div class="chart-list">' +
+      list.map(function(u) { return '<img alt="جدول المقاسات" referrerpolicy="no-referrer" src="' + img(u, 1600) + '">'; }).join('') + '</div>';
+    ov.onclick = function(e) { if (e.target === ov || e.target.className === "x" || e.target.className === "chart-list") ov.remove(); };
+    document.body.appendChild(ov);
   }
   load();
 </script>
