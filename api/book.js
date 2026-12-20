@@ -41,6 +41,11 @@ module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('{"status":"error"}'); }
   const b = await readBody(req);
+  // حماية من البرامج الآلية: خانة مخفية محدش بيشوفها غير البرامج، أو فورم اتملى في أقل من 3 ثواني
+  if (String(b.hp || '').trim() || (Number(b.t) > 0 && Number(b.t) < 3000)) {
+    res.statusCode = 200;
+    return res.end(JSON.stringify({ status: 'error', message: 'حصلت مشكلة في الحجز. كلّمنا على واتساب ونحجزلك على طول.' }));
+  }
   const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map(function (l) {
     return { size: String((l && l.size) || '').slice(0, 20), qty: Math.max(0, Math.min(50, Math.floor(Number(l && l.qty) || 0))) };
   });

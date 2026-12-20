@@ -47,6 +47,7 @@
     .card.closed .img img { filter: grayscale(0.6) drop-shadow(0 14px 14px rgba(0,0,0,0.45)); }
     .closed-box { margin-top: 18px; background: #101C30; border: 1px solid var(--line); border-radius: 20px; padding: 18px; text-align: center; }
     .closed-btn { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: #374151; color: #D1D5DB; font-size: 1.05rem; font-weight: 900; cursor: not-allowed; }
+    .hot { display: inline-block; margin-top: 10px; font-weight: 900; font-size: 0.9rem; color: #FDBA74; background: rgba(234,88,12,0.14); border: 1px solid rgba(234,88,12,0.45); padding: 5px 14px; border-radius: 50px; }
     .pill.warn { background: rgba(200,139,40,0.15); color: var(--gold); border-color: rgba(200,139,40,0.45); }
     .empty, .loading { text-align: center; color: var(--muted); padding: 50px 10px; line-height: 2; }
     .sk { background: linear-gradient(90deg, #13213A 25%, #1B2B47 50%, #13213A 75%); background-size: 200% 100%; animation: sk 1.3s infinite; border-radius: 18px; height: 360px; }
@@ -254,7 +255,7 @@
       app.innerHTML = '<div class="closed">⏳ الحجز للقطعة دي مقفول أو خلص ميعاده.<br><a href="/book/" style="color:var(--gold); font-weight:900;">شوف الحجوزات المفتوحة</a></div>';
       return;
     }
-    CUR = it; QTY = {};
+    CUR = it; QTY = {}; window.JG_OPENED = Date.now();
     document.title = it.title + " | حجز — جوكي جروب";
     document.getElementById("backLink").href = "/book/"; document.getElementById("backLink").textContent = "كل الحجوزات ←";
     var views = [["front", "وش", it.imgFront], ["back", "ضهر", it.imgBack], ["side", "جنب", it.imgSide]].filter(function(v) { return v[2]; });
@@ -272,6 +273,7 @@
         '<div class="info">' +
           '<div class="head">' + (it.logo ? '<img src="' + img(it.logo, 512) + '" alt="" referrerpolicy="no-referrer">' : '') +
             '<div><h1>' + esc(it.title) + '</h1><div class="model">' + esc(it.name) + ' — كود ' + esc(it.id) + '</div></div></div>' +
+          (!it.closed && Number(it.booked) >= 20 ? '<div class="hot">🔥 اتحجز أكتر من ' + Number(it.booked) + ' قطعة</div>' : '') +
           '<div class="facts">' +
             '<div class="fact gold"><small>السعر</small><b>' + (priceRange(it) || "—") + '</b></div>' +
             '<div class="fact"><small>الحجز (عربون القطعة)</small><b>' + (money(it.deposit) || "—") + '</b></div>' +
@@ -288,6 +290,7 @@
             '<h3 style="margin-top:18px;">2. بياناتك</h3>' +
             '<label for="fName">الاسم ثلاثي</label><input id="fName" name="name" autocomplete="name" placeholder="مثلاً: محمد أحمد علي" />' +
             '<label for="fPhone">رقم الواتساب</label><input id="fPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right;" />' +
+            '<input id="fWeb" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;" />' +
             '<label for="fNote">ملاحظة (اختياري)</label><textarea id="fNote" placeholder="مثلاً: اسم الطالب والفصل، أو أي تفاصيل"></textarea>' +
             '<div class="summary" id="sum"></div>' +
             '<div class="howto">📲 <b>إزاي الحجز بيتأكد؟</b><br>1. تدوس "احجز" فيطلعلك رقم حجز.<br>2. تبعت رسالة الحجز على <b>الواتساب</b>.<br>3. نرد عليك على الواتساب بتفاصيل <b>الدفع</b>، وبعد التحويل <b>الحجز يتأكد</b>.</div>' +
@@ -375,7 +378,7 @@
     if (!/^01[0125]\d{8}$/.test(digits)) { err.textContent = "اكتب رقم واتساب صحيح (11 رقم يبدأ بـ 01)."; document.getElementById("fPhone").focus(); return; }
     err.textContent = ""; btn.disabled = true; btn.innerHTML = "جاري تسجيل الحجز…";
     fetch("/api/book", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: CUR.id, name: name, phone: digits, note: note, lines: ls }) })
+      body: JSON.stringify({ id: CUR.id, name: name, phone: digits, note: note, lines: ls, hp: (document.getElementById("fWeb") || {}).value || "", t: Date.now() - (window.JG_OPENED || Date.now()) }) })
       .then(function(r) { return r.json(); })
       .then(function(res) {
         if (!res || res.status !== "success") throw new Error((res && res.message) || "تعذر تسجيل الحجز");
