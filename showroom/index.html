@@ -549,6 +549,28 @@
     .view-switches button.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy-glow); font-weight: 900; }
     .view-switches button:disabled { opacity: 0.3; cursor: not-allowed; }
     .view-switches .spin-btn { background: rgba(201,168,90,0.14); border-color: rgba(230,192,104,0.55); color: #f5dda9; font-weight: 900; }
+    /* شريط الصور الصغيرة: وش/ضهر/جنب + صور التفاصيل */
+    .view-switches.thumbs { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; gap: 8px; max-width: 100%; padding: 2px 4px 4px; scrollbar-width: none; }
+    .view-switches.thumbs::-webkit-scrollbar { display: none; }
+    .view-switches.thumbs button { flex: none; width: 62px; height: 76px; padding: 4px 3px 3px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; }
+    .view-switches.thumbs button img { width: 52px; height: 52px; object-fit: contain; pointer-events: none; }
+    .view-switches.thumbs button span { font-size: 0.64rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .view-switches.thumbs button.has-img span { font-weight: 800; }
+    .view-switches.thumbs button.active { background: rgba(155,29,44,0.35); border: 2px solid var(--burgundy-glow); }
+    .view-switches.thumbs button.dt img { object-fit: cover; border-radius: 8px; }
+    .view-switches.thumbs button.dt { border-color: rgba(230,192,104,0.45); }
+    .zoom-stage .det-video { position: absolute; inset: 0; margin: auto; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; border: 0; border-radius: 14px; background: #000; z-index: 3; }
+    .zoom-stage.video-on img, .zoom-stage.video-on .zoom-hint { visibility: hidden; }
+    .zoom-stage.video-on { cursor: default; }
+    .view-switches.thumbs button .play { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: rgba(168,36,52,0.92); color: #fff; font-size: 11px; line-height: 24px; text-align: center; font-style: normal; pointer-events: none; }
+    .view-switches.thumbs button { position: relative; }
+    .th-sep { flex: none; width: 1px; align-self: stretch; margin: 6px 2px; background: rgba(245,242,235,0.25); display: none; }
+    .detail-cap { min-height: 1.3em; margin-top: 6px; text-align: center; color: var(--sign-gold); font-weight: 800; font-size: 0.9rem; }
+    @media (max-width: 820px) {
+      .view-switches.thumbs { justify-content: flex-start; }
+      .view-switches.thumbs button { width: 56px; height: 70px; }
+      .view-switches.thumbs button img { width: 46px; height: 46px; }
+    }
     .zoom-stage.spinning { perspective: 900px; cursor: default; }
     .zoom-stage.spinning img { transition: none !important; }
 
@@ -704,12 +726,15 @@
         <img id="modalImg" referrerpolicy="no-referrer" src="" alt="" />
         <span class="zoom-hint" id="zoomHint">مرّر الماوس لتكبير الخامة 🔍</span>
       </div>
-      <div class="view-switches">
-        <button id="btnFront" class="active" onclick="switchView('front')">أمامي (وش)</button>
-        <button id="btnBack" onclick="switchView('back')">خلفي (ضهر)</button>
-        <button id="btnSide" onclick="switchView('side')">جانبي (جنب)</button>
-        <button id="btnSpin" class="spin-btn" onclick="spinModel(true)">🔄 لفّ القطعة</button>
+      <div class="view-switches thumbs" id="thumbStrip">
+        <button id="btnFront" class="active" onclick="switchView('front')"><span>أمامي (وش)</span></button>
+        <button id="btnBack" onclick="switchView('back')"><span>خلفي (ضهر)</span></button>
+        <button id="btnSide" onclick="switchView('side')"><span>جانبي (جنب)</span></button>
+        <i class="th-sep" id="thSep"></i>
+        <span id="detailThumbs" style="display:contents;"></span>
       </div>
+      <div class="detail-cap" id="detailCap"></div>
+      <div class="view-switches"><button id="btnSpin" class="spin-btn" onclick="spinModel(true)">🔄 لفّ القطعة</button></div>
     </div>
 
     <div class="floating-details-col">
@@ -1196,9 +1221,7 @@
     setupDesc();
     setOptionalField("wrapAltFabrics", "modalAltFabrics", model.Alt_Fabrics);
     setOptionalField("wrapMoq", "modalMoq", model.MOQ);
-    document.getElementById("btnFront").disabled = !model.Img_Front;
-    document.getElementById("btnBack").disabled = !model.Img_Back;
-    document.getElementById("btnSide").disabled = !model.Img_Side;
+    buildThumbs(model);
     if (model.Img_Front) switchView("front"); else if (model.Img_Side) switchView("side"); else if (model.Img_Back) switchView("back"); else modalImg.src = "";
     document.getElementById("modelModal").classList.add("open");
     refreshStaffBtn();
@@ -1215,7 +1238,7 @@
     document.getElementById("btnSpin").style.display = (model.Img_Front && (model.Img_Side || model.Img_Back)) ? "" : "none";
     // لفّة واحدة لوحدها بعد ما الموديل يفتح، علشان الزائر يشوف القطعة من كل ناحية
     var openedId = model.Model_ID;
-    setTimeout(function() { if (currentModel && currentModel.Model_ID === openedId && document.getElementById("modelModal").classList.contains("open") && !mobileZoomed) spinModel(false); }, 1400);
+    setTimeout(function() { if (currentModel && currentModel.Model_ID === openedId && document.getElementById("modelModal").classList.contains("open") && !mobileZoomed && !zoomStage.classList.contains("video-on")) spinModel(false); }, 1400);
   }
   /* ===== لفّة القطعة: وش ← جنب ← ضهر ← الجنب التاني ← وش، من الـ 3 صور ===== */
   var spinToken = 0;
@@ -1225,6 +1248,7 @@
     if (!m || !m.Img_Front || !(m.Img_Side || m.Img_Back)) return;
     if (!byUser && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var my = ++spinToken;
+    stopDetailVideo();
     resetZoom();
     var urls = { front: getImgUrl(m.Img_Front, ZOOM_W), side: getImgUrl(m.Img_Side || m.Img_Front, ZOOM_W), back: getImgUrl(m.Img_Back || m.Img_Front, ZOOM_W) };
     var steps = [];
@@ -1261,9 +1285,61 @@
       setTimeout(next, 250);
     });
   }
+  /* صور التفاصيل (البطانة، السوستة…): Img_Details = [{u: لينك الصورة, c: الكلام اللي تحتها}] */
+  function parseDetails(v) {
+    var a = [];
+    try { a = typeof v === "string" ? JSON.parse(v || "[]") : (v || []); } catch (e) { a = []; }
+    return (Array.isArray(a) ? a : []).filter(function(d) { return d && (d.u || /^[\w-]{11}$/.test(d.y || "")); }).slice(0, 6);
+  }
+  function buildThumbs(model) {
+    [["btnFront", model.Img_Front, "أمامي (وش)", "وش"], ["btnBack", model.Img_Back, "خلفي (ضهر)", "ضهر"], ["btnSide", model.Img_Side, "جانبي (جنب)", "جنب"]].forEach(function(x) {
+      var b = document.getElementById(x[0]);
+      b.disabled = !x[1]; b.style.display = x[1] ? "" : "none";
+      b.classList.toggle("has-img", !!x[1]);
+      b.innerHTML = x[1] ? '<img referrerpolicy="no-referrer" loading="lazy" alt="" src="' + getImgUrl(x[1], 512) + '"><span>' + x[3] + '</span>' : '<span>' + x[2] + '</span>';
+    });
+    var ds = parseDetails(model.Img_Details), box = document.getElementById("detailThumbs");
+    document.getElementById("thSep").style.display = ds.length ? "block" : "none";
+    box.innerHTML = "";
+    ds.forEach(function(d, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "dt"; b.title = d.c || "";
+      b.innerHTML = '<img referrerpolicy="no-referrer" loading="lazy" alt="">' + (d.y ? '<i class="play">▶</i>' : '') + '<span></span>';
+      b.querySelector("img").src = d.y ? "https://i.ytimg.com/vi/" + d.y + "/hqdefault.jpg" : getImgUrl(d.u, 512);
+      b.querySelector("span").textContent = d.c || ("تفصيلة " + (i + 1));
+      b.onclick = function() { showDetail(i); };
+      box.appendChild(b);
+    });
+    document.getElementById("detailCap").textContent = "";
+    document.getElementById("thumbStrip").scrollLeft = 0;
+  }
+  function showDetail(i) {
+    var d = parseDetails(currentModel && currentModel.Img_Details)[i]; if (!d) return;
+    stopSpin(); resetZoom();
+    ["btnFront", "btnBack", "btnSide"].forEach(function(id) { document.getElementById(id).classList.remove("active"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#detailThumbs button"), function(b, k) { b.classList.toggle("active", k === i); });
+    document.getElementById("detailCap").textContent = d.c || "";
+    if (d.y) {
+      var f = document.createElement("iframe");
+      f.className = "det-video"; f.title = d.c || "فيديو";
+      f.allow = "autoplay; encrypted-media; fullscreen"; f.setAttribute("allowfullscreen", "");
+      f.src = "https://www.youtube-nocookie.com/embed/" + d.y + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=" + d.y;
+      stopDetailVideo(); zoomStage.appendChild(f); zoomStage.classList.add("video-on");
+      return;
+    }
+    stopDetailVideo();
+    modalImg.src = getImgUrl(d.u, ZOOM_W);
+  }
+  function stopDetailVideo() {
+    Array.prototype.forEach.call(zoomStage.querySelectorAll(".det-video"), function(f) { f.remove(); });
+    zoomStage.classList.remove("video-on");
+  }
   function switchView(side) {
     stopSpin();
     resetZoom();
+    stopDetailVideo();
+    Array.prototype.forEach.call(document.querySelectorAll("#detailThumbs button"), function(b) { b.classList.remove("active"); });
+    var dc = document.getElementById("detailCap"); if (dc) dc.textContent = "";
     document.getElementById("btnFront").classList.toggle("active", side === "front");
     document.getElementById("btnBack").classList.toggle("active", side === "back");
     document.getElementById("btnSide").classList.toggle("active", side === "side");
@@ -1387,9 +1463,10 @@
     var url = SITE_URL + "book/?id=" + encodeURIComponent(currentModel.Model_ID);
     try { window.open(url, "_top"); } catch (e) { window.open(url, "_blank"); }
   }
-  function closeModal() { stopSpin(); resetZoom(); setZoomHint(false); document.getElementById("modelModal").classList.remove("open"); }
+  function closeModal() { stopDetailVideo(); stopSpin(); resetZoom(); setZoomHint(false); document.getElementById("modelModal").classList.remove("open"); }
   function resetZoom() { mobileZoomed = false; zoomStage.classList.remove("zoomed"); try { setZoomHint(false); } catch (e) {} modalImg.style.transformOrigin = "50% 50%"; modalImg.style.transform = "scale(1)"; }
   function applyZoomAt(clientX, clientY) {
+    if (zoomStage.classList.contains("video-on")) return;
     var rect = zoomStage.getBoundingClientRect();
     modalImg.style.transformOrigin = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)) + "% " + Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)) + "%";
     modalImg.style.transform = "scale(2.25)"; zoomStage.classList.add("zoomed");
@@ -1417,7 +1494,7 @@
   zoomStage.addEventListener("touchend", function() { modalImg.style.transition = ""; });
   zoomStage.addEventListener("click", function(e) {
     if (zoomStage.classList.contains("spinning")) { stopSpin(); modalImg.style.transform = "scale(1)"; return; }
-    if (window.innerWidth > 768 || !modalImg.src) return;
+    if (window.innerWidth > 768 || !modalImg.src || zoomStage.classList.contains("video-on")) return;
     if (zoomMoved) { zoomMoved = false; return; }   // كان بيحرك الصورة، مش بيقفل
     if (mobileZoomed) { resetZoom(); setZoomHint(false); }
     else { mobileZoomed = true; applyZoomAt(e.clientX, e.clientY); setZoomHint(true); }
