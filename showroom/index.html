@@ -915,13 +915,14 @@
     if (isTurning) { setTimeout(function() { goToRackId(id); }, 450); return; }
     turnWall(idx > currentWallIndex ? 1 : -1, idx);
   }
+  function escH(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   window.addEventListener("message", function(e) {
     var d = e.data;
     if (!d || typeof d !== "object") return;
-    if (d.jg === "staffPicks" && STAFF_MODE && /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com|vercel\.app)$/.test(String(e.origin || ""))) {
+    if (d.jg === "staffPicks" && STAFF_MODE && /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(String(e.origin || "")) ) {
       staffPicks = (Array.isArray(d.ids) ? d.ids : []).map(String).slice(0, 60); refreshStaffBtn(); refreshStaffMarks(); return;
     }
-    if (e.origin !== location.origin && !/^https:\/\/([a-z0-9-]+\.)*vercel\.app$/.test(String(e.origin || ""))) return;
+    if (e.origin !== location.origin && e.origin !== "https://jockey-group.vercel.app") return;
     if (d.jg === "rack") goToRackId(d.id);
     else if (d.jg === "model") openModelById(d.id);
     else if (d.jg === "pick") openPick(d.ids, d.to);
@@ -1060,13 +1061,13 @@
         if (hasAny) {
           if (sideUrl) imgsHtml += '<img class="img-side" referrerpolicy="no-referrer" src="' + sideUrl + '" alt="">';
           if (frontUrl) imgsHtml += '<img class="img-front" referrerpolicy="no-referrer" src="' + frontUrl + '" alt="">';
-        } else imgsHtml = '<div class="no-img-box">' + model.Model_Name + '</div>';
+        } else imgsHtml = '<div class="no-img-box">' + escH(model.Model_Name) + '</div>';
         item.innerHTML =
           '<div class="hanger-head-wrap">' + SVG_HANGER_UNIFIED + '</div>' +
           '<div class="garment-imgs ' + (hasBoth ? '' : 'front-only') + '">' + imgsHtml + '</div>' +
           (isNewest ? '<span class="new-badge">جديد</span>' : '') +
           (model.Booking === "Yes" ? '<span class="book-badge">متاح للحجز</span>' : '') +
-          '<div class="item-tag"><h4>' + model.Model_Name + '</h4><small>اضغط للتفاصيل والتكبير</small></div>';
+          '<div class="item-tag"><h4>' + escH(model.Model_Name) + '</h4><small>اضغط للتفاصيل والتكبير</small></div>';
         track.appendChild(item);
       })(rackModels[i]);
     }
