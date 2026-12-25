@@ -13,7 +13,8 @@
   var catP = getJSON("/api/catalog");           // بيبدأ يحمّل فوراً
   catP.catch(function () {});
   function fallbackToGoogle() {
-    try { location.replace(GAS + (location.search || "")); } catch (e) {}
+    // ?page=oldshowroom: علشان جوجل يفتح الصالة القديمة نفسها، مش صفحة التحويل للموقع (كانت ممكن تعمل لفّة)
+    try { location.replace(GAS + (location.search ? location.search + "&" : "?") + "page=oldshowroom"); } catch (e) {}
   }
   function call(name, args) {
     if (name === "apiGetPublicCatalog") {
@@ -1506,5 +1507,6 @@
   viewport.addEventListener("touchend", function(e) { if (touchRailEl && Math.abs(touchRailEl.scrollLeft - touchRailScrollStart) > 10) return; var diff = e.changedTouches[0].screenX - touchStartX; if (Math.abs(diff) > 70) { if (diff > 0) turnWall(1); else turnWall(-1); } }, { passive: true });
   window.onload = startApp;
 </script>
+<script src="/promo.js" data-pos="top" data-z="59" defer></script>
 </body>
 </html>

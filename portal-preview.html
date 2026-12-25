@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root { --navy:#162436; --navy-deep:#0D1724; --linen:#F5F2EB; --burgundy:#8B1E2B; --burgundy-bright:#A82434; --burgundy-glow:#C93547; --gold:#F5DDA9; --teal:#14B8A6; --teal-deep:#0F766E; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo','Noto Sans Arabic',sans-serif; }
+  body { background:#0A121D; color:var(--linen); }
+  .navbar { display:flex; align-items:center; justify-content:space-between; padding:14px clamp(16px,4vw,48px); background:rgba(13,23,36,.96); border-bottom:1px solid rgba(255,255,255,.06); }
+  .brand { font-weight:900; letter-spacing:3px; direction:ltr; }
+  .nav-links { display:flex; gap:22px; align-items:center; list-style:none; font-size:.9rem; font-weight:700; color:rgba(245,242,235,.85); }
+  .nav-portal { color:#5EEAD4 !important; border:1.5px solid rgba(20,184,166,.7); padding:6px 14px; border-radius:50px; display:inline-flex; gap:6px; align-items:center; }
+  .nav-portal::before { content:''; width:8px; height:8px; border-radius:50%; background:#2DD4BF; box-shadow:0 0 8px #2DD4BF; }
+  .nav-cta { background:var(--burgundy-bright); color:#fff; padding:7px 16px; border-radius:50px; }
+  .nav-toggle { display:none; border:1px solid rgba(245,242,235,.35); width:44px; height:40px; border-radius:10px; align-items:center; justify-content:center; font-size:1.3rem; }
+  @media (max-width:900px) { .nav-links { display:none; } .nav-toggle { display:inline-flex; } }
+
+  .hero { position:relative; text-align:center; padding:clamp(50px,8vw,90px) 20px clamp(30px,5vw,50px); overflow:hidden; }
+  .hero::before { content:''; position:absolute; width:620px; height:620px; border-radius:50%; top:-320px; left:50%; transform:translateX(-50%); background:radial-gradient(circle, rgba(20,184,166,.22), transparent 65%); }
+  .hero small { position:relative; color:#5EEAD4; font-weight:900; letter-spacing:.5px; }
+  .hero h1 { position:relative; font-size:clamp(1.7rem,4vw,2.6rem); font-weight:900; margin:8px 0 10px; }
+  .hero h1 span { color:#2DD4BF; }
+  .hero p { position:relative; max-width:620px; margin:0 auto; color:rgba(245,242,235,.75); line-height:1.85; }
+
+  .grid { max-width:1000px; margin:0 auto; padding:0 20px 30px; display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:22px; }
+  .portal-card { position:relative; background:linear-gradient(160deg, rgba(20,184,166,.14), rgba(255,255,255,.02) 55%); border:1px solid rgba(20,184,166,.45); border-radius:22px; padding:26px; overflow:hidden; }
+  .portal-card::after { content:''; position:absolute; inset:0 0 auto 0; height:4px; background:linear-gradient(90deg, #2DD4BF, #0F766E); }
+  .pc-head { display:flex; gap:16px; align-items:center; margin-bottom:14px; }
+  .pc-logo { width:74px; height:74px; border-radius:18px; background:#fff; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 10px 24px rgba(0,0,0,.35); }
+  .pc-logo span { direction:ltr; font-weight:900; color:var(--teal-deep); font-size:.95rem; line-height:1.1; text-align:center; }
+  .pc-head small { color:#5EEAD4; font-weight:800; font-size:.8rem; }
+  .pc-head h3 { font-size:1.2rem; font-weight:900; line-height:1.4; }
+  .portal-card p { color:rgba(245,242,235,.78); font-size:.93rem; line-height:1.8; margin-bottom:14px; }
+  .pc-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .pc-tags span { font-size:.78rem; font-weight:800; padding:4px 12px; border-radius:50px; background:rgba(20,184,166,.12); color:#99F6E4; border:1px solid rgba(20,184,166,.3); }
+  .pc-btn { display:flex; justify-content:center; align-items:center; gap:10px; width:100%; padding:13px; border-radius:14px; background:linear-gradient(135deg,#14B8A6,#0F766E); color:#fff; font-weight:900; font-size:1rem; text-decoration:none; box-shadow:0 12px 26px rgba(15,118,110,.4); }
+  .pc-note { text-align:center; font-size:.78rem; color:rgba(245,242,235,.5); margin-top:8px; }
+
+  .soon { border:1.5px dashed rgba(245,242,235,.18); border-radius:22px; padding:26px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:10px; }
+  .soon .plus { width:56px; height:56px; border-radius:50%; border:1.5px dashed rgba(245,221,169,.5); display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:var(--gold); }
+  .soon h3 { font-size:1.1rem; font-weight:900; }
+  .soon p { color:rgba(245,242,235,.65); font-size:.9rem; line-height:1.7; max-width:300px; }
+  .soon a { background:#25D366; color:#fff; font-weight:900; padding:9px 18px; border-radius:50px; text-decoration:none; font-size:.9rem; }
+  .back { text-align:center; padding:10px 0 40px; }
+  .back a { color:var(--gold); font-weight:800; text-decoration:none; }
+</style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">JOCKEY GROUP</div>
+    <ul class="nav-links">
+      <li>مشاريعنا</li><li>صالة العرض</li><li>دليل اليونيفورم</li><li>قطاعاتنا</li><li>عن جوكي جروب</li>
+      <li><a class="nav-portal">بوابة العملاء</a></li>
+      <li><a class="nav-cta">اطلب عرض سعر</a></li>
+    </ul>
+    <span class="nav-toggle">☰</span>
+  </nav>
+
+  <header class="hero">
+    <small>بوابة العملاء</small>
+    <h1>تابع طلبات مؤسستك <span>أونلاين</span></h1>
+    <p>لكبار عملائنا من الجهات والمؤسسات بوابة خاصة لمتابعة طلبات الزي الموحد: المقاسات، مراحل التصنيع، والتسليم — لحظة بلحظة.</p>
+  </header>
+
+  <section class="grid">
+    <div class="portal-card">
+      <div class="pc-head">
+        <div class="pc-logo"><span>ITS<br>Agro</span></div>
+        <div>
+          <small>جهاز مستقبل مصر</small>
+          <h3>مدارس مستقبل مصر الزراعية للتكنولوجيا التطبيقية</h3>
+        </div>
+      </div>
+      <p>بوابة متابعة طلبات الزي الموحد للمدارس: حصر المقاسات، حالة كل طلب، التغليف والشحن، وتأكيد الاستلام في كل مدرسة.</p>
+      <div class="pc-tags"><span>حصر المقاسات</span><span>متابعة الطلبات</span><span>الشحن والاستلام</span></div>
+      <a class="pc-btn">دخول البوابة ←</a>
+      <div class="pc-note">تفتح في صفحة جديدة • الدخول بالحساب المخصص لكل مدرسة</div>
+    </div>
+
+    <div class="soon">
+      <div class="plus">+</div>
+      <h3>عايز بوابة لمؤسستك؟</h3>
+      <p>نعمل لمؤسستك بوابة خاصة تتابع منها طلبات الزي الموحد من أول المقاسات لحد التسليم.</p>
+      <a>كلّمنا على واتساب</a>
+    </div>
+  </section>
+  <div class="back"><a>→ الرجوع للصفحة الرئيسية</a></div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root { --navy-deep:#0D1724; --linen:#F5F2EB; --burgundy:#8B1E2B; --burgundy-bright:#A82434; --burgundy-glow:#C93547; --gold:#F5DDA9; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo', 'Noto Sans Arabic', sans-serif; }
+  body { background:#0A121D; color:var(--linen); }
+  .tag { display:inline-block; background:var(--burgundy-bright); color:#fff; font-weight:900; padding:6px 16px; border-radius:50px; margin:26px clamp(18px,5vw,56px) 0; font-size:.95rem; }
+  .about-section { background:#0A121D; border-top:1px solid rgba(168,36,52,.35); padding:clamp(40px,6vw,70px) clamp(18px,5vw,56px); }
+  .about-copy small { color:var(--burgundy-glow); font-weight:900; font-size:.86rem; }
+  .about-copy h2 { font-size:clamp(1.4rem,2.6vw,2rem); font-weight:900; margin:6px 0 12px; line-height:1.35; }
+  .about-copy p { color:rgba(245,242,235,.8); font-size:.96rem; line-height:1.85; margin-bottom:10px; }
+  .video-thumb { position:relative; border-radius:16px; overflow:hidden; background:linear-gradient(135deg,#2a1b20,#121b28); aspect-ratio:16/9; border:1px solid rgba(201,53,71,.32); display:flex; align-items:center; justify-content:center; }
+  .video-thumb::before { content:''; width:62px; height:62px; border-radius:50%; background:var(--burgundy-bright); box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .video-thumb::after { content:''; position:absolute; border-style:solid; border-width:11px 0 11px 18px; border-color:transparent transparent transparent #fff; margin-left:5px; }
+  .video-thumb span { position:absolute; bottom:10px; right:14px; font-weight:800; font-size:.85rem; color:var(--gold); }
+
+  /* ===== A: صورة كبيرة بجانب النص ===== */
+  .a-grid { max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(24px,4vw,56px); align-items:center; }
+  .a-portrait { position:relative; border-radius:20px; overflow:hidden; aspect-ratio:3/4; border:1px solid rgba(201,53,71,.45); box-shadow:0 30px 60px rgba(0,0,0,.55); }
+  .a-portrait img { width:100%; height:100%; object-fit:cover; object-position:50% 10%; display:block; }
+  .a-portrait .cap { position:absolute; inset:auto 0 0 0; padding:70px 22px 20px; background:linear-gradient(180deg,transparent,rgba(8,12,18,.92) 55%); }
+  .a-portrait .cap h3 { font-size:1.45rem; font-weight:900; }
+  .a-portrait .cap div { color:var(--gold); font-weight:800; font-size:.92rem; }
+  .a-video-link { display:inline-flex; align-items:center; gap:10px; margin-top:16px; color:var(--gold); font-weight:800; text-decoration:none; border:1px solid rgba(245,221,169,.4); padding:9px 18px; border-radius:50px; }
+  @media (max-width:760px) { .a-grid { grid-template-columns:1fr; } .a-portrait { max-width:420px; margin:0 auto; width:100%; } }
+
+  /* ===== B: شريط "كلمة المؤسس" ===== */
+  .b-top { max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(24px,4vw,48px); align-items:center; }
+  .b-band { max-width:1080px; margin:clamp(36px,5vw,56px) auto 0; display:grid; grid-template-columns:1fr 1.15fr; align-items:center; background:#000; border-radius:22px; overflow:hidden; border:1px solid rgba(201,53,71,.35); }
+  .b-photo { position:relative; height:100%; min-height:420px; }
+  .b-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
+  .b-photo::after { content:''; position:absolute; inset:0; background:linear-gradient(270deg, rgba(0,0,0,0) 55%, #000 100%); }
+  .b-text { padding:clamp(26px,4vw,48px); }
+  .b-text small { color:var(--burgundy-glow); font-weight:900; letter-spacing:.5px; }
+  .b-quote { font-size:clamp(1.25rem,2.3vw,1.75rem); font-weight:900; line-height:1.6; margin:10px 0 18px; }
+  .b-quote::before { content:'«'; color:var(--burgundy-glow); margin-left:4px; }
+  .b-quote::after { content:'»'; color:var(--burgundy-glow); margin-right:4px; }
+  .b-line { width:56px; height:3px; background:var(--gold); border-radius:3px; margin-bottom:12px; }
+  .b-text h3 { font-size:1.3rem; font-weight:900; }
+  .b-text .role { color:var(--gold); font-weight:800; font-size:.92rem; }
+  @media (max-width:760px) {
+    .b-top { grid-template-columns:1fr; }
+    .b-band { grid-template-columns:1fr; }
+    .b-photo { min-height:0; aspect-ratio:4/4; }
+    .b-photo::after { background:linear-gradient(180deg, rgba(0,0,0,0) 60%, #000 100%); }
+  }
+
+  /* ===== C: كارتين متساويين (المؤسس + الفيديو) ===== */
+  .c-wrap { max-width:1080px; margin:0 auto; }
+  .c-copy { max-width:760px; }
+  .c-cards { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:28px; }
+  .c-founder { display:grid; grid-template-columns:200px 1fr; gap:22px; align-items:center; background:linear-gradient(135deg,rgba(139,30,43,.22),rgba(255,255,255,.03)); border:1px solid rgba(201,53,71,.4); border-radius:20px; padding:20px; }
+  .c-founder img { width:200px; height:266px; object-fit:cover; object-position:50% 8%; border-radius:14px; box-shadow:0 0 0 2px var(--gold), 0 18px 36px rgba(0,0,0,.5); }
+  .c-founder h3 { font-size:1.35rem; font-weight:900; }
+  .c-founder .role { color:var(--gold); font-weight:800; font-size:.9rem; margin:2px 0 12px; }
+  .c-founder p { color:rgba(245,242,235,.82); font-size:.95rem; line-height:1.75; border-right:3px solid var(--burgundy-glow); padding-right:12px; }
+  .c-video { display:flex; flex-direction:column; }
+  .c-video .video-thumb { flex:1; aspect-ratio:auto; min-height:220px; }
+  @media (max-width:900px) { .c-cards { grid-template-columns:1fr; } }
+  @media (max-width:480px) { .c-founder { grid-template-columns:1fr; text-align:center; } .c-founder img { width:220px; height:293px; margin:0 auto; } .c-founder p { border-right:none; padding-right:0; } }
+</style>
+</head>
+<body>
+
+<div class="tag" id="A">الشكل 1 — صورة كبيرة جنب الكلام</div>
+<section class="about-section">
+  <div class="a-grid">
+    <div class="about-copy">
+      <small>عن جوكي جروب</small>
+      <h2>خبرة تتجاوز 20 عاماً في صناعة هوية فرق العمل</h2>
+      <p>خلف كل تجربة ناجحة يقدمها فريقك، مظهر موحد يمنحهم الثقة ويعكس هيبة المكان. في جوكي جروب لا ننتج زياً عادياً؛ بل نبتكر هوية متكاملة لفرق العمل في المطاعم والمؤسسات، مدروسة بعناية من نوع النسيج وحتى متانة الغرزة.</p>
+      <p>نجمع بين المظهر العصري الذي يليق بأرقى المطاعم والشركات، وقوة التحمل التي تحتاجها بيئات العمل الحقيقية — ليبقى مظهر فريقك في أفضل صورة، كل يوم وبنفس الجودة.</p>
+      <a class="a-video-link" href="#">▶ شوف فيديو جوكي جروب</a>
+    </div>
+    <div class="a-portrait">
+      <img src="images/founder-lg.jpg" alt="" />
+      <div class="cap"><h3>أحمد حنفي</h3><div>المؤسس والمدير التنفيذي</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="tag" id="B">الشكل 2 — شريط "كلمة المؤسس"</div>
+<section class="about-section">
+  <div class="b-top">
+    <div class="about-copy">
+      <small>عن جوكي جروب</small>
+      <h2>خبرة تتجاوز 20 عاماً في صناعة هوية فرق العمل</h2>
+      <p>خلف كل تجربة ناجحة يقدمها فريقك، مظهر موحد يمنحهم الثقة ويعكس هيبة المكان. في جوكي جروب لا ننتج زياً عادياً؛ بل نبتكر هوية متكاملة لفرق العمل في المطاعم والمؤسسات، مدروسة بعناية من نوع النسيج وحتى متانة الغرزة.</p>
+      <p>نجمع بين المظهر العصري الذي يليق بأرقى المطاعم والشركات، وقوة التحمل التي تحتاجها بيئات العمل الحقيقية — ليبقى مظهر فريقك في أفضل صورة، كل يوم وبنفس الجودة.</p>
+    </div>
+    <div class="video-thumb"><span>▶ شوف فيديو جوكي جروب</span></div>
+  </div>
+  <div class="b-band">
+    <div class="b-photo"><img src="images/founder-lg.jpg" alt="" /></div>
+    <div class="b-text">
+      <small>كلمة المؤسس</small>
+      <div class="b-quote">اليونيفورم هو أول حاجة عميلك بيشوفها في مكانك.. وعشان كده بنعمله كأنه توقيعنا إحنا.</div>
+      <div class="b-line"></div>
+      <h3>أحمد حنفي</h3>
+      <div class="role">المؤسس والمدير التنفيذي — جوكي جروب</div>
+    </div>
+  </div>
+</section>
+
+<div class="tag" id="C">الشكل 3 — كارتين جنب بعض (المؤسس + الفيديو)</div>
+<section class="about-section">
+  <div class="c-wrap">
+    <div class="about-copy c-copy">
+      <small>عن جوكي جروب</small>
+      <h2>خبرة تتجاوز 20 عاماً في صناعة هوية فرق العمل</h2>
+      <p>خلف كل تجربة ناجحة يقدمها فريقك، مظهر موحد يمنحهم الثقة ويعكس هيبة المكان. في جوكي جروب لا ننتج زياً عادياً؛ بل نبتكر هوية متكاملة لفرق العمل في المطاعم والمؤسسات، مدروسة بعناية من نوع النسيج وحتى متانة الغرزة.</p>
+    </div>
+    <div class="c-cards">
+      <div class="c-founder">
+        <img src="images/founder-lg.jpg" alt="" />
+        <div>
+          <h3>أحمد حنفي</h3>
+          <div class="role">المؤسس والمدير التنفيذي</div>
+          <p>«بنتعامل مع كل أوردر على إنه واجهة لمكان عميلنا، من اختيار الخامة لحد آخر غرزة.»</p>
+        </div>
+      </div>
+      <div class="c-video"><div class="video-thumb"><span>▶ شوف فيديو جوكي جروب</span></div></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

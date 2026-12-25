@@ -1019,6 +1019,25 @@
     }
     .social-row a:hover { background: var(--burgundy-bright); border-color: var(--burgundy-bright); transform: translateY(-2px); }
     .social-row svg { width: 19px; height: 19px; fill: currentColor; }
+
+    /* ===== فيديو البرومو: قطعة خامسة في الدوّارة (كارت ستوري بإطار دهبي) + شريط أصفر ===== */
+    .carousel-item.promo-item { width: auto; height: 86%; aspect-ratio: 9 / 16; }
+    .carousel-item.promo-item.off { display: none; }
+    .promo-box { position: relative; height: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; border: 2px solid #E6C068;
+      box-shadow: 0 24px 40px rgba(0,0,0,0.6); background: #000; }
+    .promo-box img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 1; filter: none; pointer-events: none; }
+    .promo-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .promo-box .play-badge { width: 58px; height: 58px; }
+    .promo-box .pb-new { position: absolute; top: 10px; right: 10px; background: #C93547; color: #fff; font-size: 0.72rem; font-weight: 900; padding: 3px 10px; border-radius: 50px; }
+    .promo-box .pb-cap { position: absolute; bottom: 0; left: 0; right: 0; padding: 26px 10px 10px; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.85));
+      color: #fff; font-weight: 900; font-size: 0.95rem; text-align: center; line-height: 1.4; }
+    .promo-box .pb-cap small { display: block; color: #F5DDA9; font-size: 0.72rem; font-weight: 800; margin-top: 2px; }
+    .promo-box.playing .play-badge, .promo-box.playing .pb-cap, .promo-box.playing .pb-new { display: none; }
+    .promo-strip { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); z-index: 20; display: none; align-items: center; gap: 8px;
+      background: #FACC15; color: #1F2937; font-weight: 900; font-size: 0.9rem; padding: 7px 16px; border-radius: 50px; cursor: pointer; border: 0; font-family: inherit;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+    .promo-strip.show { display: inline-flex; }
+    @media (max-width: 720px) { .promo-strip { top: 66px; font-size: 0.82rem; padding: 6px 12px; } }
   </style>
 <!-- عداد الزوار (Vercel Web Analytics) -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -1047,6 +1066,7 @@
 
   <!-- الإنترو: 4 قطع طايرة بدوران 3D تفاعلي -->
   <header class="hero" id="heroSection">
+    <button class="promo-strip" id="promoStrip" type="button" onclick="promoGo()"></button>
     <div class="hero-spotlight"></div>
 
     <div class="giant-bg-text">
@@ -1072,6 +1092,12 @@
         </div>
         <div class="carousel-item" data-index="3" onclick="focusPiece(3)">
           <img data-base="images/piece-4" alt="سكراب طبي جوكي جروب" />
+        </div>
+        <!-- فيديو البرومو (بيظهر بس لما يتشغّل من الأدمن) -->
+        <div class="carousel-item promo-item off" data-index="4" onclick="promoClick()">
+          <div class="promo-box" id="promoBox"><img id="promoThumb" alt="" referrerpolicy="no-referrer" />
+            <span class="pb-new">جديد</span><span class="play-badge" aria-hidden="true"></span>
+            <div class="pb-cap"><span id="promoTitle"></span><small>دوس وشوف الفيديو ▶</small></div></div>
         </div>
       </div>
 
@@ -1487,7 +1513,7 @@
       { name: 'جاكيت البيسبول', img: 'https://drive.google.com/thumbnail?id=1PEsPVLZGca3tw3qn2o7KNE8WZgwC6IKi&sz=w800' }
     ];
     function applyHero(list) {
-      var imgs = document.querySelectorAll('.carousel-item img');
+      var imgs = document.querySelectorAll('.carousel-item:not(.promo-item) img');
       var ok = list && list.length === imgs.length;
       if (!ok) {                       // مفيش بيانات: لو حاجة ظاهرة خلاص، غير كده الاحتياطي بتاعنا
         if (heroMode) return;
@@ -1519,10 +1545,14 @@
     }
 
     // 3. منطق الدوران التفاعلي 3D (بالأسهم + السحب + الضغط على أي قطعة + دوران تلقائي هادي)
-    var items = Array.prototype.slice.call(document.querySelectorAll('.carousel-item'));
+    var items = [], totalItems = 0;
+    function collectItems() {
+      items = Array.prototype.slice.call(document.querySelectorAll('.carousel-item:not(.off)'));
+      totalItems = items.length;
+    }
+    collectItems();
     var dotsBox = document.getElementById('carouselDots');
     var activeIdx = 0;
-    var totalItems = items.length;
     var autoTimer = null;
 
     function buildDots() {
@@ -1548,6 +1578,7 @@
       });
       var dots = dotsBox.querySelectorAll('.c-dot');
       dots.forEach(function(d, i) { d.classList.toggle('active', i === activeIdx); });
+      if (items[activeIdx] !== promoItem) stopPromo();
     }
 
     function rotateCarousel(dir) {
@@ -1578,6 +1609,55 @@
       var diff = e.changedTouches[0].screenX - touchStartX;
       if (Math.abs(diff) > 45) rotateCarousel(diff > 0 ? -1 : 1);
     }, { passive: true });
+
+    // ===== فيديو البرومو =====
+    var promoItem = document.querySelector('.promo-item'), promoData = null;
+    function applyPromo(p) {
+      var ok = !!(p && /^[\w-]{11}$/.test(p.video || ''));
+      var strip = document.getElementById('promoStrip');
+      if (!ok) {
+        if (!promoItem.classList.contains('off')) { stopPromo(); promoItem.classList.add('off'); collectItems(); activeIdx = 0; buildDots(); updateCarousel(); }
+        strip.classList.remove('show'); promoData = null; return;
+      }
+      promoData = p;
+      document.getElementById('promoThumb').src = 'https://i.ytimg.com/vi/' + p.video + '/hqdefault.jpg';
+      document.getElementById('promoTitle').textContent = p.title || 'شوف الجديد';
+      document.getElementById('promoThumb').alt = p.title || 'فيديو جوكي جروب';
+      strip.textContent = p.strip || '';
+      strip.classList.toggle('show', !!p.strip);
+      if (promoItem.classList.contains('off')) { promoItem.classList.remove('off'); collectItems(); buildDots(); updateCarousel(); }
+      if (location.hash === '#promo') {   // جاي من الزرار الأصفر في صفحة تانية
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        window.scrollTo(0, 0); promoGo();
+      }
+    }
+    function promoIndex() { return items.indexOf(promoItem); }
+    function promoClick() {
+      var k = promoIndex();
+      if (k !== activeIdx) { focusPiece(k); return; }
+      playPromo();
+    }
+    function promoGo() {           // الشريط الأصفر: يلف لحد الفيديو ويقف عنده
+      var k = promoIndex(); if (k < 0) return;
+      activeIdx = k; updateCarousel();
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    }
+    function playPromo() {
+      if (!promoData) return;
+      var box = document.getElementById('promoBox');
+      if (box.classList.contains('playing')) return;
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      box.classList.add('playing');
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + promoData.video + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.allow = 'autoplay; encrypted-media; fullscreen'; f.allowFullscreen = true; f.title = promoData.title || 'فيديو';
+      box.appendChild(f);
+    }
+    function stopPromo() {
+      var box = document.getElementById('promoBox'); if (!box || !box.classList.contains('playing')) return;
+      var f = box.querySelector('iframe'); if (f) f.remove();
+      box.classList.remove('playing');
+    }
 
     buildDots();
     updateCarousel();
@@ -1731,6 +1811,7 @@
     }
     function renderHome(data) {
       gotHero(data && data.hero);
+      try { applyPromo(data && data.promo); } catch (e) {}
       try { applyWaSite(data && data.waSite); } catch (e) {}
       var all = (data && data.projects) || [], stats = (data && data.stats) || [];
       function kindOf(p) { return p.kind || (p.vertical ? 'clip' : 'project'); }
